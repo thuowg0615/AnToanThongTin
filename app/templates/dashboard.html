@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Trang được bảo vệ</h1>
+<p>Xin chào <strong>{{ user.email }}</strong>.</p>
+<p>MFA: {{ "đã bật" if user.mfa_enabled else "chưa bật" }}</p>
+<p><a href="{{ url_for('auth.mfa_setup') }}">{{ "Đặt lại MFA" if user.mfa_enabled else "Bật MFA" }}</a></p>
+<form method="post" action="{{ url_for('auth.logout') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button>Đăng xuất</button>
+</form>
+{% endblock %}

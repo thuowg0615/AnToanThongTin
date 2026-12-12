@@ -1,0 +1,8 @@
+body{font-family:system-ui,sans-serif;max-width:420px;margin:48px auto;padding:0 16px;color:#222}
+form{display:flex;flex-direction:column;gap:10px}
+input,button{padding:10px;font-size:1rem}
+button{cursor:pointer}
+.flash{background:#fff3cd;padding:8px 12px;border-radius:6px;margin-bottom:12px}
+code{background:#f2f2f2;padding:2px 6px;border-radius:4px}
+ul.codes{list-style:none;padding:0;columns:2}
+img.qr{width:220px;height:220px}
