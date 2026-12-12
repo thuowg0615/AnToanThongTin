@@ -1,6 +1,7 @@
 import hmac
 import os
 import secrets
+from datetime import datetime
 
 from dotenv import load_dotenv
 from flask import Flask, abort, request, session
@@ -39,6 +40,7 @@ def create_app(test_config=None):
     app.teardown_appcontext(close_db)
     limiter.init_app(app)
     app.jinja_env.globals["csrf_token"] = csrf_token
+    app.jinja_env.filters["dt"] = lambda ts: datetime.fromtimestamp(ts).strftime("%d/%m/%Y %H:%M")
 
     @app.before_request
     def csrf_protect():
@@ -60,6 +62,9 @@ def create_app(test_config=None):
 
     from .auth import bp
     app.register_blueprint(bp)
+
+    from .docs import bp as docs_bp
+    app.register_blueprint(docs_bp)
 
     with app.app_context():
         init_db()

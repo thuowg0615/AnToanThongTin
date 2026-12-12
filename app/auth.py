@@ -11,7 +11,7 @@ import qrcode.image.svg
 from flask import (Blueprint, current_app, flash, redirect, render_template,
                    request, session, url_for)
 
-from .db import get_db, log_event
+from .db import get_db, get_user, get_user_by_email, log_event, record_device
 from .extensions import limiter
 from .security import (DUMMY_HASH, decrypt_secret, encrypt_secret, hash_password,
                        hash_recovery, verify_password, verify_totp)
@@ -43,10 +43,6 @@ def login_required(view):
     return wrapped
 
 
-def get_user(uid):
-    return get_db().execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
-
-
 def register_fail(user, event):
     """Ghi log, tăng bộ đếm sai; khóa tạm khi sai >= MAX_FAILS. Trả về True nếu vừa bị khóa."""
     db = get_db()
@@ -67,6 +63,24 @@ def finish_login(user):
     session["uid"] = user["id"]
     get_db().execute("UPDATE users SET failed_attempts=0 WHERE id=?", (user["id"],))
     log_event(user["id"], user["email"], "LOGIN_OK")
+    if record_device(user["id"]):
+        log_event(user["id"], user["email"], "NEW_DEVICE")
+
+
+def confirm_identity(user):
+    """Xác thực lại trước thao tác nhạy cảm (step-up).
+    Có MFA: bắt buộc mã TOTP mới (chống dùng lại). Chưa có MFA: nhập lại mật khẩu.
+    Trả về (ok, locked). Sai sẽ được tính vào bộ đếm khóa tài khoản."""
+    db = get_db()
+    if user["mfa_enabled"]:
+        secret = decrypt_secret(enc_key(), user["totp_secret_enc"])
+        step = verify_totp(secret, request.form.get("token", ""), user["last_totp_step"], time.time())
+        if step is not None:
+            db.execute("UPDATE users SET last_totp_step=? WHERE id=?", (step, user["id"]))
+            return True, False
+    elif verify_password(user["password_hash"], request.form.get("password", "")):
+        return True, False
+    return False, register_fail(user, "STEPUP_FAIL")
 
 
 def pending_user():
@@ -75,7 +89,7 @@ def pending_user():
         session.clear()
         return None
     user = get_user(uid)
-    if user is None or user["locked_until"] > now():
+    if user is None or not user["is_active"] or user["locked_until"] > now():
         session.clear()
         return None
     return user
@@ -99,8 +113,8 @@ def register():
             flash("Mật khẩu tối thiểu 10 ký tự.")
         else:
             try:
-                get_db().execute("INSERT INTO users(email, password_hash) VALUES (?,?)",
-                                 (email, hash_password(password)))
+                get_db().execute("INSERT INTO users(email, password_hash, created_at) VALUES (?,?,?)",
+                                 (email, hash_password(password), now()))
             except sqlite3.IntegrityError:
                 flash("Email đã được đăng ký.")
             else:
@@ -120,6 +134,8 @@ def login():
         if user is None:
             verify_password(DUMMY_HASH, password)
             log_event(None, email, "UNKNOWN_USER")
+        elif not user["is_active"]:
+            log_event(user["id"], email, "DISABLED_ATTEMPT")
         elif user["locked_until"] > now():
             log_event(user["id"], email, "LOCKED_ATTEMPT")
         elif not verify_password(user["password_hash"], password):
@@ -238,3 +254,4 @@ def mfa_setup():
     session.pop("temp_secret", None)
     session.pop("must_reset_mfa", None)
     return render_template("recovery_codes.html", codes=codes)  # chỉ hiện 1 lần
+
