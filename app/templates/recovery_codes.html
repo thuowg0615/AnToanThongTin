@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>MFA đã được bật</h1>
+<p><strong>Lưu 8 mã khôi phục này ngay.</strong> Mỗi mã dùng được 1 lần và sẽ không hiển thị lại.</p>
+<ul class="codes">{% for c in codes %}<li><code class="rc">{{ c }}</code></li>{% endfor %}</ul>
+<p><a href="{{ url_for('auth.dashboard') }}">Vào trang chính</a></p>
+{% endblock %}
