@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Quản lý tài liệu{% endblock %}
+{% block nav_links %}<a href="{{ url_for('auth.dashboard') }}">Trang chủ</a>{% endblock %}
+{% block bodyclass %}wide{% endblock %}
+{% block body %}
+<h1>Quản lý tài liệu</h1>
+<p>{{ 'Bạn đang xem tài liệu của tất cả người dùng.' if is_admin else 'Tài liệu của bạn.' }}</p>
+<div class="toolbar">
+  <form method="get" class="inline">
+    <input name="q" value="{{ q }}" placeholder="Tìm theo tiêu đề / nội dung" maxlength="100">
+    <button class="small">Tìm</button>
+  </form>
+  <a class="btn" href="{{ url_for('docs.new') }}">+ Thêm tài liệu</a>
+</div>
+{% if docs %}
+<table>
+  <thead><tr><th>Tiêu đề</th>{% if is_admin %}<th>Chủ sở hữu</th>{% endif %}<th>Cập nhật</th><th>Thao tác</th></tr></thead>
+  <tbody>
+  {% for d in docs %}
+  <tr>
+    <td><a href="{{ url_for('docs.view', doc_id=d.id) }}">{{ d.title }}</a></td>
+    {% if is_admin %}<td>{{ d.owner_email }}</td>{% endif %}
+    <td>{{ d.updated_at | dt }}</td>
+    <td><div class="actions">
+      <a class="btn small" href="{{ url_for('docs.edit', doc_id=d.id) }}">Sửa</a>
+      <a class="btn danger small" href="{{ url_for('docs.delete', doc_id=d.id) }}">Xóa</a>
+    </div></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">Chưa có tài liệu nào.</p>{% endif %}
+{% endblock %}

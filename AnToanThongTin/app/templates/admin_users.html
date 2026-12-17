@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Quản lý tài khoản{% endblock %}
+{% block nav_links %}<a href="{{ url_for('auth.dashboard') }}">Trang chủ</a>{% endblock %}
+{% block bodyclass %}wide{% endblock %}
+{% block body %}
+<h1>Quản lý tài khoản</h1>
+<table>
+  <thead><tr><th>Email</th><th>Role</th><th>Trạng thái</th><th>Xác thực</th><th>Thao tác</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+  <tr>
+    <td><a href="{{ url_for('admin.user_detail', user_id=u.id) }}">{{ u.email }}</a>{% if u.id == me %} <em>(bạn)</em>{% endif %}</td>
+    <td>{{ u.role }}</td>
+    <td>
+      {% if not u.is_active %}<span class="badge b-off">Đã chặn</span>
+      {% elif u.locked_until > now %}<span class="badge b-warn">Khóa tạm</span>
+      {% else %}<span class="badge b-ok">Hoạt động</span>{% endif %}
+    </td>
+    <td>{{ 'Đã đăng ký TOTP' if u.mfa_enabled else 'Chưa đăng ký TOTP' }}</td>
+    <td>
+      {% if u.id != me %}
+      <div class="actions">
+        <form method="post" action="{{ url_for('admin.status', user_id=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="active" value="{{ 0 if u.is_active else 1 }}">
+          <button class="small">{{ 'Chặn' if u.is_active else 'Mở chặn' }}</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.role', user_id=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="role" aria-label="Role">
+            <option value="user" {{ 'selected' if u.role == 'user' }}>user</option>
+            <option value="admin" {{ 'selected' if u.role == 'admin' }}>admin</option>
+          </select>
+          <button class="small">Đổi role</button>
+        </form>
+        <a class="btn danger small" href="{{ url_for('admin.delete', user_id=u.id) }}">Xóa</a>
+      </div>
+      {% else %}<span class="muted">—</span>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Bảo mật tài khoản</h2>
+<p>Xác thực 2 lớp (mật khẩu + TOTP) cho tất cả tài khoản:
+  <span class="badge {{ 'b-ok' if mfa_on else 'b-off' }}">{{ 'Đang bật' if mfa_on else 'Đang tắt' }}</span></p>
+<form method="post" action="{{ url_for('admin.mfa_toggle') }}" class="inline">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="enabled" value="{{ 0 if mfa_on else 1 }}">
+  <button>{{ 'Tắt xác thực 2 lớp' if mfa_on else 'Bật xác thực 2 lớp' }}</button>
+</form>
+<p class="muted">Khi bật, tài khoản chưa đăng ký TOTP sẽ bị buộc đăng ký ở lần truy cập kế tiếp.</p>
+{% endblock %}

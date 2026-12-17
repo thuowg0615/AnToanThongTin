@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Sửa tài liệu' if doc else 'Thêm tài liệu' }}{% endblock %}
+{% block nav_links %}<a href="{{ url_for('auth.dashboard') }}">Trang chủ</a>{% endblock %}
+{% block bodyclass %}wide{% endblock %}
+{% block body %}
+<h1>{{ 'Sửa tài liệu' if doc else 'Thêm tài liệu' }}</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Tiêu đề <input name="title" value="{{ title }}" maxlength="200" required autofocus></label>
+  <label>Nội dung <textarea name="content" rows="14" maxlength="20000">{{ content }}</textarea></label>
+  <button>Lưu</button>
+</form>
+<p><a href="{{ url_for('docs.index') }}">Hủy</a></p>
+{% endblock %}
