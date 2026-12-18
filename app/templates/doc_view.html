@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block title %}{{ doc.title }}{% endblock %}
-{% block nav_links %}<a href="{{ url_for('auth.dashboard') }}">Trang chủ</a>{% endblock %}
-{% block bodyclass %}wide{% endblock %}
 {% block body %}
 <p><a href="{{ url_for('docs.index') }}">&larr; Danh sách tài liệu</a></p>
 <h1>{{ doc.title }}</h1>
 <p class="muted">Chủ sở hữu: {{ doc.owner_email }} · Tạo: {{ doc.created_at | dt }} · Cập nhật: {{ doc.updated_at | dt }}</p>
 <pre class="content">{{ doc.content }}</pre>
+{% if can_modify %}
 <div class="actions">
   <a class="btn" href="{{ url_for('docs.edit', doc_id=doc.id) }}">Sửa</a>
   <a class="btn danger" href="{{ url_for('docs.delete', doc_id=doc.id) }}">Xóa</a>
 </div>
+{% else %}
+<p class="muted">Bạn chỉ có quyền xem tài liệu này.</p>
+{% endif %}
 {% endblock %}

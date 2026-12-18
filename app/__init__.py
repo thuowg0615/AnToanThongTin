@@ -69,6 +69,9 @@ def create_app(test_config=None):
     from .admin import bp as admin_bp
     app.register_blueprint(admin_bp)
 
+    from .account import bp as account_bp
+    app.register_blueprint(account_bp)
+
     @app.context_processor
     def inject_nav_user():
         """Thanh điều hướng: chỉ hiện khi đã đăng nhập đầy đủ (không phải đang chờ bước MFA/đăng ký MFA)."""

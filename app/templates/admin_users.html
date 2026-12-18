@@ -1,7 +1,5 @@
 {% extends "base.html" %}
 {% block title %}Quản lý tài khoản{% endblock %}
-{% block nav_links %}<a href="{{ url_for('auth.dashboard') }}">Trang chủ</a>{% endblock %}
-{% block bodyclass %}wide{% endblock %}
 {% block body %}
 <h1>Quản lý tài khoản</h1>
 <table>
@@ -13,13 +11,20 @@
     <td>{{ u.role }}</td>
     <td>
       {% if not u.is_active %}<span class="badge b-off">Đã chặn</span>
-      {% elif u.locked_until > now %}<span class="badge b-warn">Khóa tạm</span>
+      {% elif u.locked_until > now %}<span class="badge b-warn">Khóa tạm (còn {{ ((u.locked_until - now) / 60) | round(0, 'ceil') | int }} phút)</span>
       {% else %}<span class="badge b-ok">Hoạt động</span>{% endif %}
     </td>
     <td>{{ 'Đã đăng ký TOTP' if u.mfa_enabled else 'Chưa đăng ký TOTP' }}</td>
     <td>
       {% if u.id != me %}
       <div class="actions">
+        {% if u.is_active and u.locked_until > now %}
+        <form method="post" action="{{ url_for('admin.status', user_id=u.id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="active" value="1">
+          <button class="small">Mở khóa</button>
+        </form>
+        {% endif %}
         <form method="post" action="{{ url_for('admin.status', user_id=u.id) }}" class="inline">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <input type="hidden" name="active" value="{{ 0 if u.is_active else 1 }}">

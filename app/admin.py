@@ -4,7 +4,7 @@ import time
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
                    session, url_for)
 
-from .auth import admin_required, confirm_identity, get_user, needs_totp
+from .auth import admin_required, confirm_identity, get_user, login_required, needs_totp
 from .db import (count_unused_recovery_codes, delete_user, list_devices, list_logs,
                  list_users, log_event, mfa_required, set_active, set_mfa_required,
                  set_role)
@@ -115,7 +115,11 @@ def delete(user_id):
 
 
 @bp.route("/logs")
-@admin_required
+@login_required
 def audit_logs():
-    """Nhật ký hoạt động toàn hệ thống (bảng login_logs): 200 sự kiện mới nhất."""
-    return render_template("admin_logs.html", logs=list_logs(limit=200))
+    """Nhật ký hoạt động (bảng login_logs), 200 sự kiện mới nhất.
+    Admin: toàn hệ thống. User: chỉ các sự kiện do chính mình thực hiện."""
+    me = get_user(session["uid"])
+    is_admin = me["role"] == "admin"
+    logs = list_logs(limit=200) if is_admin else list_logs(user_id=me["id"], limit=200)
+    return render_template("admin_logs.html", logs=logs, is_admin=is_admin)

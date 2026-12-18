@@ -17,13 +17,11 @@
       <a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.blueprint == 'admin' and request.endpoint != 'admin.audit_logs' }}">Quản lý tài khoản</a>
       {% endif %}
       <a href="{{ url_for('docs.index') }}" class="{{ 'active' if request.blueprint == 'docs' }}">Quản lý tài liệu</a>
-      {% if nav_user.role == 'admin' %}
       <a href="{{ url_for('admin.audit_logs') }}" class="{{ 'active' if request.endpoint == 'admin.audit_logs' }}">Nhật ký hoạt động</a>
-      {% endif %}
     </div>
 
     <div class="navbar-user">
-      <span>{{ nav_user.email }}</span>
+      <a href="{{ url_for('account.index') }}" class="navbar-email {{ 'active' if request.blueprint == 'account' }}" title="Thông tin cá nhân">{{ nav_user.display_name or nav_user.email }}</a>
       {# /logout chỉ nhận POST kèm CSRF token nên phải là form, không phải thẻ <a> #}
       <form method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

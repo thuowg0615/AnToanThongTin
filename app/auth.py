@@ -22,7 +22,6 @@ bp = Blueprint("auth", __name__)
 MAX_FAILS = 5
 LOCK_SECONDS = 15 * 60
 PENDING_TTL = 300  # 5 phút để nhập mã sau khi qua bước mật khẩu
-GENERIC_ERR = "Thông tin đăng nhập không hợp lệ."
 
 
 def now():
@@ -86,6 +85,49 @@ def register_fail(user, event):
         return True
     db.execute("UPDATE users SET failed_attempts=? WHERE id=?", (fails, user["id"]))
     return False
+
+
+def lock_minutes():
+    return LOCK_SECONDS // 60
+
+
+def locked_notice(locked_until):
+    """Thông báo khi đang bị khóa, kèm số phút còn lại."""
+    left = max(1, -(-(locked_until - now()) // 60))   # làm tròn lên
+    return f"Tài khoản đang bị khóa do nhập sai nhiều lần. Vui lòng thử lại sau {left} phút."
+
+
+def fail_notice(user_id, locked, what="Email hoặc mật khẩu không đúng."):
+    """Thông báo sau một lần nhập sai: còn bao nhiêu lần, hoặc vừa bị khóa 15 phút.
+    Đọc lại bộ đếm từ DB (register_fail đã cập nhật)."""
+    if locked:
+        return f"Bạn đã nhập sai {MAX_FAILS} lần liên tiếp. Tài khoản bị khóa {lock_minutes()} phút."
+    row = get_user(user_id)
+    left = MAX_FAILS - row["failed_attempts"]
+    return f"{what} Bạn còn {left} lần thử trước khi tài khoản bị khóa {lock_minutes()} phút."
+
+
+def unknown_email_notice(email):
+    """Email chưa đăng ký: đếm và khóa y như tài khoản thật để thông báo không tiết lộ email có tồn tại."""
+    db = get_db()
+    email = email[:254]
+    rec = db.execute("SELECT failed_attempts, locked_until FROM login_attempts WHERE email=?", (email,)).fetchone()
+    t = now()
+    if rec and rec["locked_until"] > t:
+        return locked_notice(rec["locked_until"])
+    fails = (rec["failed_attempts"] if rec else 0) + 1
+    if fails >= MAX_FAILS:
+        new_fails, new_lock = 0, t + LOCK_SECONDS
+    else:
+        new_fails, new_lock = fails, 0
+    db.execute(
+        "INSERT INTO login_attempts(email, failed_attempts, locked_until) VALUES (?,?,?)"
+        " ON CONFLICT(email) DO UPDATE SET failed_attempts=excluded.failed_attempts,"
+        " locked_until=excluded.locked_until", (email, new_fails, new_lock))
+    if fails >= MAX_FAILS:
+        return f"Bạn đã nhập sai {MAX_FAILS} lần liên tiếp. Tài khoản bị khóa {lock_minutes()} phút."
+    return (f"Email hoặc mật khẩu không đúng. Bạn còn {MAX_FAILS - fails} lần thử "
+            f"trước khi tài khoản bị khóa {lock_minutes()} phút.")
 
 
 def finish_login(user):
@@ -167,12 +209,16 @@ def login():
         if user is None:
             verify_password(DUMMY_HASH, password)
             log_event(None, email, "UNKNOWN_USER")
+            flash(unknown_email_notice(email))
         elif not user["is_active"]:
             log_event(user["id"], email, "DISABLED_ATTEMPT")
+            flash("Tài khoản đã bị chặn bởi quản trị viên. Vui lòng liên hệ quản trị viên.")
         elif user["locked_until"] > now():
             log_event(user["id"], email, "LOCKED_ATTEMPT")
+            flash(locked_notice(user["locked_until"]))
         elif not verify_password(user["password_hash"], password):
-            register_fail(user, "PASSWORD_FAIL")
+            locked = register_fail(user, "PASSWORD_FAIL")
+            flash(fail_notice(user["id"], locked))
         else:
             log_event(user["id"], email, "PASSWORD_OK")
             if needs_totp(user):
@@ -187,7 +233,6 @@ def login():
                 flash("Hệ thống yêu cầu xác thực 2 lớp. Hãy thiết lập trước khi tiếp tục.")
                 return redirect(url_for("auth.mfa_setup"))
             return redirect(url_for("auth.dashboard"))
-        flash(GENERIC_ERR)
     return render_template("login.html")
 
 
@@ -201,11 +246,12 @@ def login_mfa():
         secret = decrypt_secret(enc_key(), user["totp_secret_enc"])
         step = verify_totp(secret, request.form.get("token", ""), user["last_totp_step"], time.time())
         if step is None:
-            if register_fail(user, "TOTP_FAIL"):
+            locked = register_fail(user, "TOTP_FAIL")
+            if locked:
                 session.clear()
-                flash("Sai quá nhiều lần, tài khoản bị khóa tạm thời.")
+                flash(fail_notice(user["id"], True))
                 return redirect(url_for("auth.login"))
-            flash("Mã không hợp lệ.")
+            flash(fail_notice(user["id"], False, "Mã xác thực không đúng."))
         else:
             get_db().execute("UPDATE users SET last_totp_step=? WHERE id=?", (step, user["id"]))
             finish_login(user)
@@ -226,10 +272,12 @@ def login_recovery():
             (user["id"], hash_recovery(request.form.get("code", ""))),
         ).fetchone()
         if row is None:
-            if register_fail(user, "RECOVERY_FAIL"):
+            locked = register_fail(user, "RECOVERY_FAIL")
+            if locked:
                 session.clear()
+                flash(fail_notice(user["id"], True))
                 return redirect(url_for("auth.login"))
-            flash("Mã khôi phục không hợp lệ hoặc đã dùng.")
+            flash(fail_notice(user["id"], False, "Mã khôi phục không đúng hoặc đã dùng."))
         else:
             db.execute("UPDATE recovery_codes SET used=1 WHERE id=?", (row["id"],))
             log_event(user["id"], user["email"], "RECOVERY_USED")
@@ -241,6 +289,9 @@ def login_recovery():
 
 @bp.route("/logout", methods=["POST"])
 def logout():
+    user = get_user(session["uid"]) if "uid" in session else None
+    if user is not None:
+        log_event(user["id"], user["email"], "LOGOUT")   # ghi nhận đăng xuất vào nhật ký
     session.clear()
     return redirect(url_for("auth.login"))
 
@@ -296,4 +347,3 @@ def mfa_setup():
     session.pop("temp_secret", None)
     session.pop("must_reset_mfa", None)
     return render_template("recovery_codes.html", codes=codes)  # chỉ hiện 1 lần
-

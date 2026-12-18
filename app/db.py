@@ -50,6 +50,14 @@ CREATE TABLE IF NOT EXISTS login_logs (
   detail TEXT,
   created_at INTEGER NOT NULL
 );
+-- Bộ đếm sai/khóa cho email CHƯA đăng ký: để thông báo "còn N lần" giống hệt email có thật
+-- (không lộ email nào tồn tại trong hệ thống)
+CREATE TABLE IF NOT EXISTS login_attempts (
+  email TEXT PRIMARY KEY,
+  failed_attempts INTEGER NOT NULL DEFAULT 0,
+  locked_until INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE INDEX IF NOT EXISTS idx_logs_user ON login_logs(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_logs_event ON login_logs(event, created_at);
 

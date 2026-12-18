@@ -169,3 +169,6 @@ pre.content { white-space: pre-wrap; word-wrap: break-word; background: #f8fbff;
   .navbar { padding: 8px 14px; }
   .container { padding: 0 12px; }
 }
+
+.navbar-user a.navbar-email { color: #fff; text-decoration: none; padding: 4px 8px; border-radius: 6px; }
+.navbar-user a.navbar-email:hover, .navbar-user a.navbar-email.active { background-color: rgba(255, 255, 255, .22); }

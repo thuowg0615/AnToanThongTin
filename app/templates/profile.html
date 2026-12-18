@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Thông tin cá nhân{% endblock %}
+{% block body %}
+<h1>Thông tin cá nhân</h1>
+
+<h2>Tài khoản</h2>
+<table>
+  <tr><th>Email</th><td>{{ user.email }}</td></tr>
+  <tr><th>Vai trò</th><td>{{ 'Quản trị viên' if user.role == 'admin' else 'Người dùng' }}</td></tr>
+  <tr><th>Ngày tạo</th><td>{{ user.created_at | dt if user.created_at else '—' }}</td></tr>
+  <tr><th>Xác thực 2 lớp (TOTP)</th><td>{{ 'Đã đăng ký' if user.mfa_enabled else 'Chưa đăng ký' }}; mã khôi phục còn lại: {{ recovery_left }}</td></tr>
+</table>
+
+<h2>Tên hiển thị</h2>
+<form method="post" action="{{ url_for('account.update_info') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Tên hiển thị
+    <input name="display_name" value="{{ user.display_name or '' }}" maxlength="100" placeholder="Ví dụ: Nguyễn Văn A">
+  </label>
+  <button>Lưu thông tin</button>
+</form>
+
+<h2>Đổi mật khẩu</h2>
+<form method="post" action="{{ url_for('account.change_password') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Mật khẩu hiện tại <input name="current_password" type="password" autocomplete="current-password" required></label>
+  <label>Mật khẩu mới (tối thiểu 10 ký tự) <input name="new_password" type="password" minlength="10" autocomplete="new-password" required></label>
+  <label>Nhập lại mật khẩu mới <input name="confirm_password" type="password" minlength="10" autocomplete="new-password" required></label>
+  {% if use_totp %}
+  <label>Mã TOTP mới (6 số) <input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+  {% endif %}
+  <button>Đổi mật khẩu</button>
+</form>
+<p class="muted">Nhập sai 5 lần liên tiếp, tài khoản sẽ bị khóa 15 phút.</p>
+
+<h2>Thiết bị đã đăng nhập</h2>
+{% if devices %}
+<table>
+  <thead><tr><th>Thiết bị (User-Agent)</th><th>IP gần nhất</th><th>Lần đầu</th><th>Gần nhất</th></tr></thead>
+  <tbody>{% for d in devices %}
+  <tr><td>{{ d.user_agent }}</td><td>{{ d.last_ip }}</td><td>{{ d.first_seen | dt }}</td><td>{{ d.last_seen | dt }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+{% else %}<p class="muted">Chưa có thiết bị nào.</p>{% endif %}
+{% endblock %}
