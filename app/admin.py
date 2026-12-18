@@ -1,9 +1,4 @@
-"""Nhóm 1 (phía admin): Quản lý tài khoản — xem, chặn/mở chặn, xóa, đổi role,
-bật/tắt xác thực 2 lớp (mật khẩu + TOTP) cho toàn hệ thống.
 
-Mọi route yêu cầu role admin (đọc từ DB mỗi request). Admin không được tự chặn/xóa/hạ quyền
-của chính mình để tránh tự khóa hệ thống. Mọi thao tác đều ghi nhật ký
-(ADMIN_*), thao tác xóa tài khoản yêu cầu xác thực lại."""
 import time
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
@@ -117,3 +112,10 @@ def delete(user_id):
             return redirect(url_for("admin.users"))
         flash("Xác thực không đúng, tài khoản chưa bị xóa.")
     return render_template("admin_delete.html", t=target, me=me, use_totp=needs_totp(me))
+
+
+@bp.route("/logs")
+@admin_required
+def audit_logs():
+    """Nhật ký hoạt động toàn hệ thống (bảng login_logs): 200 sự kiện mới nhất."""
+    return render_template("admin_logs.html", logs=list_logs(limit=200))

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Nhật ký hoạt động{% endblock %}
+{% block body %}
+<h1>Nhật ký hoạt động</h1>
+<p class="muted">Tối đa 200 sự kiện gần nhất: đăng nhập, xác thực MFA và các thao tác quản trị.</p>
+
+{% if logs %}
+<table>
+  <thead>
+    <tr><th>Thời gian</th><th>Tài khoản</th><th>Sự kiện</th><th>Địa chỉ IP</th><th>Chi tiết</th></tr>
+  </thead>
+  <tbody>
+    {% for log in logs %}
+    <tr>
+      <td>{{ log.created_at | dt }}</td>
+      <td>{{ log.email or 'Không xác định' }}</td>
+      <td><strong>{{ log.event }}</strong></td>
+      <td>{{ log.ip or '-' }}</td>
+      <td>{{ log.detail or '' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Chưa có nhật ký hoạt động nào.</p>
+{% endif %}
+{% endblock %}

@@ -1,20 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Trang chủ{% endblock %}
-{% block bodyclass %}wide{% endblock %}
 {% block body %}
-<p>Xin chào <strong>{{ user.display_name or user.email }}</strong>
-  <span class="badge {{ 'b-admin' if user.role == 'admin' else 'b-user' }}">{{ 'Quản trị viên' if user.role == 'admin' else 'Người dùng' }}</span></p>
-
-<div class="cards">
-  {% if user.role == 'admin' %}
-  <a class="card" href="{{ url_for('admin.users') }}">
-    <h2>Quản lý tài khoản</h2>
-    <p>Xem, chặn, xóa tài khoản; đổi role; bật/tắt xác thực 2 lớp.</p>
-  </a>
-  {% endif %}
-  <a class="card" href="{{ url_for('docs.index') }}">
-    <h2>Quản lý tài liệu</h2>
-    <p>{{ 'Thêm, sửa, xóa tài liệu của mọi người dùng.' if user.role == 'admin' else 'Thêm, sửa, xóa tài liệu của bạn.' }}</p>
-  </a>
-</div>
+<h1>Xin chào, {{ user.display_name or user.email }}</h1>
+<p>
+  <span class="badge {{ 'b-admin' if user.role == 'admin' else 'b-user' }}">{{ 'Quản trị viên' if user.role == 'admin' else 'Người dùng' }}</span>
+</p>
+<p class="muted">Dùng thanh điều hướng phía trên để chọn chức năng.</p>
 {% endblock %}

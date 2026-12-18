@@ -1,24 +1,43 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}MFA Demo{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}DocSecure MFA{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body class="{% block bodyclass %}{% endblock %}">
-{% if nav_user %}
-<nav class="nav">
-  {% block nav_links %}{% endblock %}
-  <span class="spacer"></span>
-  <span class="who">{{ nav_user.email }} ({{ nav_user.role }})</span>
-  <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button class="small">Đăng xuất</button>
-  </form>
-</nav>
-{% endif %}
-{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
-{% block body %}{% endblock %}
+<body>
+  {# nav_user do context processor trong app/__init__.py cấp: có giá trị khi đã đăng nhập đầy đủ #}
+  {% if nav_user and not hide_nav %}
+  <nav class="navbar">
+    <a href="{{ url_for('auth.dashboard') }}" class="navbar-brand">DocSecure MFA</a>
+
+    <div class="navbar-links">
+      {% if nav_user.role == 'admin' %}
+      <a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.blueprint == 'admin' and request.endpoint != 'admin.audit_logs' }}">Quản lý tài khoản</a>
+      {% endif %}
+      <a href="{{ url_for('docs.index') }}" class="{{ 'active' if request.blueprint == 'docs' }}">Quản lý tài liệu</a>
+      {% if nav_user.role == 'admin' %}
+      <a href="{{ url_for('admin.audit_logs') }}" class="{{ 'active' if request.endpoint == 'admin.audit_logs' }}">Nhật ký hoạt động</a>
+      {% endif %}
+    </div>
+
+    <div class="navbar-user">
+      <span>{{ nav_user.email }}</span>
+      {# /logout chỉ nhận POST kèm CSRF token nên phải là form, không phải thẻ <a> #}
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn-logout">Đăng xuất</button>
+      </form>
+    </div>
+  </nav>
+  {% endif %}
+
+  <main class="container {% if not nav_user or hide_nav %}narrow{% endif %}">
+    {% for msg in get_flashed_messages() %}<div class="flash">{{ msg }}</div>{% endfor %}
+    <section class="card">
+      {% block body %}{% endblock %}
+    </section>
+  </main>
 </body>
 </html>
