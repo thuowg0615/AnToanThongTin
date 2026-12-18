@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>{{ d.title }}</h1>
+<p class="small mut">{{ d.category }} · {{ 'Chia sẻ cả lớp' if d.visibility == 'course' else 'Riêng tư' }} · Đăng bởi {{ d.owner_name }} · Cập nhật {{ d.updated_at|vn_time }}</p>
+<div class="card pre">{{ body }}</div>
+<p><a class="btn sec" href="{{ url_for('documents') }}">← Quay lại</a>{% if mine %} <a class="btn" href="{{ url_for('document_edit', did=d.id) }}">Sửa</a>{% endif %}</p>{% endblock %}

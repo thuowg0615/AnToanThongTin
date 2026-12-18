@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<h1>Phiên đăng nhập đang hoạt động</h1>
+<div class="card scroll"><table><tr><th>Bắt đầu</th><th>Hoạt động cuối</th><th>IP</th><th>Trình duyệt</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.created|vn_time }}</td><td>{{ ((now - r.last_seen)/60)|int }} phút trước</td><td>{{ r.ip }}</td>
+<td>{{ (r.ua or '')[:60] }}</td><td>{% if r.id == current %}<b>Phiên này</b>{% else %}
+<form class="inline" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ r.id }}"><button class="sm danger">Thu hồi</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="which" value="others"><p><button class="sec">Thu hồi mọi phiên khác</button></p></form></div>{% endblock %}

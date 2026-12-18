@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<h1>Quản lý điểm sinh viên</h1>
+<form class="row" method="get"><div><label>Tìm (tên / mã SV / tài khoản)</label><input name="q" value="{{ q }}"></div><button class="sec">Tìm</button></form>
+<div class="card scroll"><table><tr><th>Mã SV</th><th>Họ tên</th><th>Tài khoản</th><th>Số môn</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.student_code }}</td><td>{{ r.full_name }}</td><td>{{ r.username }}</td><td>{{ r.n }}</td><td><a class="btn sm" href="{{ url_for('staff_student_grades', uid=r.id) }}">Nhập / sửa điểm</a></td></tr>{% else %}<tr><td colspan="5" class="mut">Không có sinh viên.</td></tr>{% endfor %}</table></div>{% endblock %}

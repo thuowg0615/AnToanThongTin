@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_macros.html" import changes as chg %}{% block body %}<h1>Nhật ký thay đổi dữ liệu</h1>
+<div class="card">{% if chain[0] %}<span class="ok">Chuỗi băm hợp lệ:</span> nhật ký chưa bị sửa/xóa.{% else %}<span class="bad">Chuỗi băm bị đứt tại dòng #{{ chain[1] }}.</span>{% endif %}
+<p class="small mut">Giá trị cũ/mới được mã hóa AES-GCM trong CSDL và chỉ giải mã khi quản trị xem; mỗi lần xem được ghi vào nhật ký hệ thống. Mật khẩu và bí mật TOTP không bao giờ được lưu.</p></div>
+<form class="row" method="get"><div><label>Người dùng (thực hiện hoặc bị tác động)</label><input name="user" value="{{ f.get('user','') }}"></div>
+<div><label>Loại dữ liệu</label><select name="entity"><option value="">Tất cả</option>{% for e in entities %}<option {{ 'selected' if f.get('entity') == e }}>{{ e }}</option>{% endfor %}</select></div>
+<div><label>Hành động</label><select name="action"><option value="">Tất cả</option>{% for a in ['created','updated','deleted','locked','unlocked','role_changed','password_changed','enabled','disabled','reset'] %}<option {{ 'selected' if f.get('action') == a }}>{{ a }}</option>{% endfor %}</select></div><button class="sec">Lọc</button></form>
+<p class="small mut">Hiển thị {{ changes|length }} bản ghi mới nhất.</p>{{ chg(changes) }}{% endblock %}

@@ -1,0 +1,52 @@
+{"ts": "2026-12-18T07:43:42+00:00", "event": "register", "user": "quantri", "ip": "10.0.0.2", "detail": "dev=Edge/Windows"}
+{"ts": "2026-12-18T07:43:42+00:00", "event": "register", "user": "gv01", "ip": "10.0.0.7", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T07:43:42+00:00", "event": "register", "user": "sv01", "ip": "14.162.10.21", "detail": "dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:43:42+00:00", "event": "register", "user": "sv02", "ip": "27.72.99.5", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T07:44:22+00:00", "event": "login_password_ok", "user": "quantri", "ip": "10.0.0.2", "detail": "dev=Edge/Windows"}
+{"ts": "2026-12-18T07:44:22+00:00", "event": "mfa_enrolled", "user": "quantri", "ip": "10.0.0.2", "detail": "dev=Edge/Windows"}
+{"ts": "2026-12-18T07:44:22+00:00", "event": "login_success", "user": "quantri", "ip": "10.0.0.2", "detail": "method=enroll | dev=Edge/Windows"}
+{"ts": "2026-12-18T07:45:02+00:00", "event": "login_password_ok", "user": "gv01", "ip": "10.0.0.7", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T07:45:02+00:00", "event": "mfa_enrolled", "user": "gv01", "ip": "10.0.0.7", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T07:45:02+00:00", "event": "login_success", "user": "gv01", "ip": "10.0.0.7", "detail": "method=enroll | dev=Firefox/Linux"}
+{"ts": "2026-12-18T07:45:42+00:00", "event": "login_password_ok", "user": "sv01", "ip": "14.162.10.21", "detail": "dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:45:42+00:00", "event": "mfa_enrolled", "user": "sv01", "ip": "14.162.10.21", "detail": "dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:45:42+00:00", "event": "login_success", "user": "sv01", "ip": "14.162.10.21", "detail": "method=enroll | dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:46:22+00:00", "event": "login_password_ok", "user": "sv02", "ip": "27.72.99.5", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T07:46:22+00:00", "event": "mfa_enrolled", "user": "sv02", "ip": "27.72.99.5", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T07:46:22+00:00", "event": "login_success", "user": "sv02", "ip": "27.72.99.5", "detail": "method=enroll | dev=Safari/iOS"}
+{"ts": "2026-12-18T07:48:22+00:00", "event": "profile_updated", "user": "sv01", "ip": "14.162.10.21", "detail": "target=sv01 profile#3 fields=Email,Điện thoại,Địa chỉ | dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:48:22+00:00", "event": "profile_updated", "user": "sv02", "ip": "27.72.99.5", "detail": "target=sv02 profile#4 fields=Email,Điện thoại,Địa chỉ | dev=Safari/iOS"}
+{"ts": "2026-12-18T07:53:22+00:00", "event": "document_created", "user": "sv01", "ip": "14.162.10.21", "detail": "target=sv01 document#1 fields=Tiêu đề,Phân loại,Chia sẻ,Nội dung | dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:53:22+00:00", "event": "document_created", "user": "sv01", "ip": "14.162.10.21", "detail": "target=sv01 document#2 fields=Tiêu đề,Phân loại,Chia sẻ,Nội dung | dev=Chrome/Windows"}
+{"ts": "2026-12-18T07:53:22+00:00", "event": "document_created", "user": "sv02", "ip": "27.72.99.5", "detail": "target=sv02 document#3 fields=Tiêu đề,Phân loại,Chia sẻ,Nội dung | dev=Safari/iOS"}
+{"ts": "2026-12-18T08:00:02+00:00", "event": "document_updated", "user": "sv01", "ip": "14.162.10.21", "detail": "target=sv01 document#1 fields=Nội dung | dev=Chrome/Windows"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "login_password_ok", "user": "gv01", "ip": "10.0.0.7", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "login_success", "user": "gv01", "ip": "10.0.0.7", "detail": "method=totp | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "grade_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv01 grade#1 fields=Môn,Học kỳ,Tín chỉ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "grade_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv01 grade#2 fields=Môn,Học kỳ,Tín chỉ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "grade_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv01 grade#3 fields=Môn,Học kỳ,Tín chỉ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "grade_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv01 grade#4 fields=Môn,Học kỳ,Tín chỉ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "grade_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv02 grade#5 fields=Môn,Học kỳ,Tín chỉ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "grade_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv02 grade#6 fields=Môn,Học kỳ,Tín chỉ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:10:37+00:00", "event": "document_created", "user": "gv01", "ip": "10.0.0.7", "detail": "target=gv01 document#4 fields=Tiêu đề,Phân loại,Chia sẻ,Nội dung | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:25:37+00:00", "event": "grade_updated", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv01 grade#3 fields=IT4015 · Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:25:37+00:00", "event": "grade_deleted", "user": "gv01", "ip": "10.0.0.7", "detail": "target=sv01 grade#2 fields=Môn,Học kỳ,Điểm | dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:35:37+00:00", "event": "login_password_fail", "user": "sv01", "ip": "203.0.113.50", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:35:37+00:00", "event": "login_password_fail", "user": "sv01", "ip": "203.0.113.50", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:35:37+00:00", "event": "login_password_fail", "user": "sv01", "ip": "203.0.113.50", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:36:17+00:00", "event": "login_password_ok", "user": "sv01", "ip": "171.250.12.9", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T08:36:17+00:00", "event": "login_success", "user": "sv01", "ip": "171.250.12.9", "detail": "method=totp | dev=Safari/iOS"}
+{"ts": "2026-12-18T08:36:17+00:00", "event": "new_ip_login", "user": "sv01", "ip": "171.250.12.9", "detail": "ip=171.250.12.9 | dev=Safari/iOS"}
+{"ts": "2026-12-18T08:36:17+00:00", "event": "new_device_login", "user": "sv01", "ip": "171.250.12.9", "detail": "device=Safari/iOS | dev=Safari/iOS"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "session_expired", "user": "sv02", "ip": "27.72.99.5", "detail": "idle_limit=1800s | dev=Safari/iOS"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "csrf_rejected", "user": null, "ip": "27.72.99.5", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "session_expired", "user": "quantri", "ip": "10.0.0.2", "detail": "idle_limit=600s | dev=Edge/Windows"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "csrf_rejected", "user": null, "ip": "10.0.0.2", "detail": "dev=Edge/Windows"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "logout", "user": "gv01", "ip": "10.0.0.7", "detail": "dev=Firefox/Linux"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "session_expired", "user": "sv01", "ip": "14.162.10.21", "detail": "idle_limit=1800s | dev=Chrome/Windows"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "csrf_rejected", "user": null, "ip": "14.162.10.21", "detail": "dev=Chrome/Windows"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "csrf_rejected", "user": null, "ip": "27.72.99.5", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T08:39:37+00:00", "event": "logout", "user": "sv01", "ip": "171.250.12.9", "detail": "dev=Safari/iOS"}
+{"ts": "2026-12-18T09:44:46+00:00", "event": "login_password_ok", "user": "quantri", "ip": "127.0.0.1", "detail": "dev=Chrome/Windows"}
+{"ts": "2026-12-18T09:45:46+00:00", "event": "login_password_ok", "user": "gv01", "ip": "127.0.0.1", "detail": "dev=Chrome/Windows"}
+{"ts": "2026-12-18T09:46:07+00:00", "event": "mfa_fail", "user": "gv01", "ip": "127.0.0.1", "detail": "recovery_invalid_or_used | dev=Chrome/Windows"}

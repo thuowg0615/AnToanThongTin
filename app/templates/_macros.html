@@ -1,0 +1,15 @@
+{% macro val(x) %}{% if x is none %}<i>∅</i>{% else %}{% set t = x|string %}{% if t|length > 140 %}<details><summary>{{ t[:140] }}…</summary><div class="pre">{{ t }}</div></details>{% else %}{{ t }}{% endif %}{% endif %}{% endmacro %}
+{% macro changes(list, show_who=True) %}
+<div class="scroll"><table><tr><th>Thời gian (VN)</th>{% if show_who %}<th>Người thực hiện → đối tượng</th>{% endif %}<th>Loại</th><th>Nguồn</th><th>Thay đổi (cũ → mới)</th></tr>
+{% for ch in list %}<tr><td>{{ ch.ts|vn_time }}</td>
+{% if show_who %}<td><b>{{ ch.actor_name }}</b>{% if ch.actor_name != ch.target_name %} → {{ ch.target_name }}{% else %} <span class="mut">(tự thao tác)</span>{% endif %}</td>{% endif %}
+<td>{{ ch.entity }} / {{ ch.action }}{% if ch.entity_id %} <span class="mut">#{{ ch.entity_id }}</span>{% endif %}</td>
+<td class="small">{{ ch.ip }}<br>{{ ch.device }}</td>
+<td>{% for f, v in ch.diff.items() %}<div class="diff"><b>{{ f }}:</b> <span class="old">{{ val(v.old) }}</span> → <span class="new">{{ val(v.new) }}</span></div>{% else %}<span class="mut">(không có chi tiết)</span>{% endfor %}</td></tr>
+{% else %}<tr><td colspan="5" class="mut">Chưa có thay đổi nào.</td></tr>{% endfor %}</table></div>
+{% endmacro %}
+{% macro events(list) %}
+<div class="scroll"><table><tr><th>Thời gian (VN)</th><th>Mức</th><th>Sự kiện</th><th>Tài khoản</th><th>IP</th><th>Chi tiết / thiết bị</th></tr>
+{% for e in list %}{% set sv = e.event|ev_sev %}<tr class="sev-{{ sv }}"><td>{{ e.ts|vn_time }}</td><td>{{ sv }}</td><td>{{ e.event|ev_label }}</td><td>{{ e.username or '-' }}</td><td>{{ e.ip }}</td><td class="small">{{ e.detail }}</td></tr>
+{% else %}<tr><td colspan="6" class="mut">Không có sự kiện.</td></tr>{% endfor %}</table></div>
+{% endmacro %}

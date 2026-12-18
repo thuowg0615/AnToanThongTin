@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_macros.html" import events as ev_table %}{% block body %}
+<h1>Bảng điều khiển SOC</h1>
+<div class="grid">
+<div class="card"><div class="mut small">Nhật ký hệ thống</div>{% if chain[0] %}<p class="ok">Chuỗi băm hợp lệ: nhật ký chưa bị sửa.</p>{% else %}<p class="bad">Chuỗi băm bị đứt tại dòng #{{ chain[1] }}.</p>{% endif %}</div>
+<div class="card"><div class="mut small">Nhật ký thay đổi dữ liệu</div>{% if chain_changes[0] %}<p class="ok">Chuỗi băm hợp lệ: chưa bị sửa.</p>{% else %}<p class="bad">Chuỗi băm bị đứt tại dòng #{{ chain_changes[1] }}.</p>{% endif %}</div>
+</div>
+<h2>Cảnh báo (15 phút gần nhất)</h2>
+<div class="card scroll"><table><tr><th>Mức</th><th>Quy tắc</th><th>Đối tượng</th><th>Mô tả</th></tr>
+{% for a in alerts %}<tr class="sev-{{ a.severity }}"><td>{{ a.severity }}</td><td>{{ a.rule }}</td><td>{{ a.subject }}</td><td>{{ a.detail }}</td></tr>
+{% else %}<tr><td colspan="4">Không có cảnh báo.</td></tr>{% endfor %}</table></div>
+<h2>Thống kê 24 giờ</h2>
+<div class="card scroll"><table><tr><th>Sự kiện</th><th>Số lần</th></tr>{% for k, v in stats|dictsort %}<tr><td>{{ k|ev_label }} <span class="mut small">({{ k }})</span></td><td>{{ v }}</td></tr>{% endfor %}</table></div>
+<h2>50 sự kiện gần nhất</h2>{{ ev_table(events) }}
+<p><a class="btn sec" href="{{ url_for('admin_audit') }}">Xem toàn bộ nhật ký hệ thống</a> <a class="btn sec" href="{{ url_for('admin_changes') }}">Nhật ký thay đổi dữ liệu</a></p>
+{% endblock %}

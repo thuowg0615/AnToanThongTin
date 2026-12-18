@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Đăng ký sinh viên</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Họ và tên</label><input name="full_name" required>
+<label>Mã sinh viên</label><input name="student_code" required placeholder="VD: 21020001">
+<label>Email</label><input name="email" type="email" required>
+<label>Tên đăng nhập (chữ/số, không dấu)</label><input name="username" required>
+<label>Mật khẩu (≥ 12 ký tự)</label><input name="password" type="password" autocomplete="new-password" required>
+<p><button>Tạo tài khoản</button></p></form><p class="small"><a href="{{ url_for('login') }}">Đã có tài khoản</a></p></div>{% endblock %}

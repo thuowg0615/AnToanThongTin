@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>Bảng điểm của tôi</h1>
+<div class="grid"><div class="card"><div class="mut small">Điểm trung bình (thang 10)</div><div class="big">{{ gpa if gpa is not none else '-' }}</div></div>
+<div class="card"><div class="mut small">Tổng tín chỉ</div><div class="big">{{ credits }}</div></div></div>
+<p class="small mut">Điểm được mã hóa AES-256-GCM trong CSDL; chỉ bạn và giảng viên/quản trị mới xem được. Mọi thay đổi điểm đều ghi ở mục Lịch sử.</p>
+{% for term, rows in terms.items() %}<h2>Học kỳ {{ term }}</h2><div class="card scroll"><table><tr><th>Mã môn</th><th>Tên môn</th><th>Tín chỉ</th><th>Điểm</th><th>Xếp loại</th><th>Cập nhật</th></tr>
+{% for r in rows %}<tr><td>{{ r.course_code }}</td><td>{{ r.course_name }}</td><td>{{ r.credits }}</td><td><b>{{ r.score if r.score is not none else '-' }}</b></td><td>{{ r.letter }}</td><td class="small">{{ r.updated_at|vn_time }} · {{ r.updated_by }}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="card mut">Chưa có điểm.</div>{% endfor %}{% endblock %}

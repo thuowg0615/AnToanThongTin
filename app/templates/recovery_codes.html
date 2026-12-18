@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Mã khôi phục</h1>
+<p><b>Chỉ hiển thị một lần.</b> Lưu ở nơi an toàn (không lưu cùng điện thoại). Mỗi mã dùng được một lần.</p>
+<div class="codes">{% for c in codes %}{{ c }}<br>{% endfor %}</div>
+<p><a class="btn" href="{{ url_for('home') }}">Tiếp tục vào hệ thống</a></p></div>{% endblock %}

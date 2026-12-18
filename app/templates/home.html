@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_macros.html" import events %}{% block body %}
+<h1>Xin chào, {{ cu.full_name or cu.username }}</h1>
+{% for n in notes %}<div class="note"><b>Thông báo bảo mật:</b> {{ n.message }}</div>{% endfor %}
+{% if cu.role == 'student' and not cu.mfa_enabled %}<div class="flash"><b>MFA đang tắt.</b> Tài khoản chỉ được bảo vệ bằng mật khẩu. <a href="{{ url_for('mfa_setup') }}">Bật lại MFA</a></div>{% endif %}
+<div class="grid">
+{% if cu.role == 'student' %}<div class="card"><div class="mut small">Điểm trung bình tích lũy</div><div class="big">{{ gpa if gpa is not none else '-' }}</div><div class="small mut">{{ ngrades }} môn · <a href="{{ url_for('grades') }}">Xem bảng điểm</a></div></div>
+{% else %}<div class="card"><div class="mut small">Quản lý điểm</div><div class="big">📝</div><div class="small"><a href="{{ url_for('staff_grades') }}">Nhập / sửa điểm sinh viên</a></div></div>{% endif %}
+<div class="card"><div class="mut small">Tài liệu của tôi</div><div class="big">{{ ndocs }}</div><div class="small"><a href="{{ url_for('documents') }}">Quản lý tài liệu</a></div></div>
+<div class="card"><div class="mut small">Xác thực đa yếu tố</div><div class="big {{ 'ok' if cu.mfa_enabled else 'bad' }}">{{ 'Đang bật' if cu.mfa_enabled else 'Đang tắt' }}</div><div class="small"><a href="{{ url_for('security') }}">Cài đặt bảo mật</a></div></div>
+<div class="card"><div class="mut small">Hồ sơ</div><div class="big">👤</div><div class="small"><a href="{{ url_for('profile') }}">Xem / sửa thông tin</a> · <a href="{{ url_for('history') }}">Lịch sử</a></div></div>
+</div>
+<h2>Hoạt động đăng nhập gần đây của bạn</h2>{{ events(recent) }}
+{% endblock %}

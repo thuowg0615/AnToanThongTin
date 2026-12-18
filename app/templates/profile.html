@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<h1>Hồ sơ cá nhân</h1>
+<div class="card"><p class="small mut">Tên đăng nhập <b>{{ u.username }}</b> · Mã sinh viên <b>{{ u.student_code or '-' }}</b> · Vai trò <b>{{ u.role }}</b>. Email, điện thoại và địa chỉ được mã hóa AES-256-GCM trong CSDL. Mọi thay đổi được ghi vào nhật ký.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Họ và tên</label><input name="full_name" value="{{ vals.full_name }}" required>
+<label>Email</label><input name="email" value="{{ vals.email }}" required>
+<label>Điện thoại</label><input name="phone" value="{{ vals.phone }}">
+<label>Địa chỉ</label><input name="address" value="{{ vals.address }}">
+<p><button>Lưu thay đổi</button></p></form></div>{% endblock %}

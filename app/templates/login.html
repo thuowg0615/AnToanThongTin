@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Đăng nhập</h1>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Tên đăng nhập</label><input name="username" autocomplete="username" required autofocus>
+<label>Mật khẩu</label><input name="password" type="password" autocomplete="current-password" required>
+<p><button>Tiếp tục</button></p></form>
+<p class="small"><a href="{{ url_for('register') }}">Đăng ký sinh viên mới</a> · <a href="{{ url_for('mfa_reset') }}">Mất thiết bị MFA?</a></p></div>{% endblock %}

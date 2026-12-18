@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_macros.html" import events as ev_table %}{% block body %}<h1>Nhật ký hệ thống (theo dõi hoạt động)</h1>
+<form class="row" method="get"><div><label>Tài khoản</label><input name="user" value="{{ f.get('user','') }}"></div>
+<div><label>Sự kiện</label><select name="event"><option value="">Tất cả</option>{% for e in events %}<option value="{{ e }}" {{ 'selected' if f.get('event') == e }}>{{ e|ev_label }}</option>{% endfor %}</select></div>
+<div><label>Mức</label><select name="severity"><option value="">Tất cả</option>{% for s in sevs %}<option {{ 'selected' if f.get('severity') == s }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label>Tìm (IP / chi tiết)</label><input name="q" value="{{ f.get('q','') }}"></div><button class="sec">Lọc</button></form>
+<p class="small mut">{{ total }} sự kiện · trang {{ page }}/{{ pages }} · <a href="{{ url_for('admin_audit_csv', user=f.get('user',''), event=f.get('event',''), severity=f.get('severity',''), q=f.get('q','')) }}">Tải CSV</a></p>
+{{ ev_table(rows) }}
+<p>{% if page > 1 %}<a class="btn sec sm" href="{{ url_for('admin_audit', user=f.get('user',''), event=f.get('event',''), severity=f.get('severity',''), q=f.get('q',''), page=page-1) }}">← Trước</a>{% endif %}
+{% if page < pages %}<a class="btn sec sm" href="{{ url_for('admin_audit', user=f.get('user',''), event=f.get('event',''), severity=f.get('severity',''), q=f.get('q',''), page=page+1) }}">Sau →</a>{% endif %}</p>{% endblock %}

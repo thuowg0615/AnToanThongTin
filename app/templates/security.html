@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block body %}<h1>Bảo mật tài khoản</h1>
+<div class="grid">
+<div class="card"><h2>Xác thực đa yếu tố (MFA)</h2>
+<p>Trạng thái: {% if cu.mfa_enabled %}<span class="ok">ĐANG BẬT</span> (TOTP){% else %}<span class="bad">ĐANG TẮT</span>{% endif %}</p>
+{% if cu.mfa_enabled %}<p class="small">Mã khôi phục còn lại: <b>{{ left }}</b> / 10</p>
+<p><a class="btn sec" href="{{ url_for('regenerate_recovery') }}">Tạo lại mã khôi phục</a></p>
+{% if can_disable %}<details><summary>Tắt MFA</summary><form method="post" action="{{ url_for('mfa_disable') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<p class="small">Cần mật khẩu và mã TOTP. Hành động này được ghi nhật ký mức cao.</p>
+<label>Mật khẩu</label><input name="password" type="password" required><label>Mã TOTP</label><input name="code" maxlength="7" required>
+<p><button class="danger">Tắt MFA</button></p></form></details>
+{% else %}<p class="small mut">Vai trò {{ cu.role }} bắt buộc dùng MFA nên không thể tắt.</p>{% endif %}
+{% else %}<p><a class="btn" href="{{ url_for('mfa_setup') }}">Bật MFA</a></p>{% endif %}</div>
+<div class="card"><h2>Mật khẩu và phiên</h2><p><a class="btn sec" href="{{ url_for('change_password') }}">Đổi mật khẩu</a></p><p><a class="btn sec" href="{{ url_for('sessions_page') }}">Quản lý phiên đăng nhập</a></p></div></div>
+<h2>Thiết bị đã dùng để đăng nhập</h2>
+<div class="card scroll"><table><tr><th>Thiết bị</th><th>Lần đầu</th><th>Gần nhất</th><th>IP gần nhất</th></tr>
+{% for d in devices %}<tr><td>{{ d.label }}</td><td>{{ d.first_seen|vn_time }}</td><td>{{ d.last_seen|vn_time }}</td><td>{{ d.last_ip }}</td></tr>{% else %}<tr><td colspan="4" class="mut">Chưa có.</td></tr>{% endfor %}</table></div>{% endblock %}

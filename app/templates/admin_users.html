@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<h1>Quản lý người dùng</h1>
+<div class="card scroll"><table><tr><th>Tài khoản</th><th>Họ tên / Mã SV</th><th>Vai trò</th><th>MFA</th><th>Trạng thái</th><th>Lần sai (15')</th><th>Đăng nhập gần nhất</th><th>Thao tác</th></tr>
+{% for u in rows %}<tr><td><a href="{{ url_for('admin_user_detail', uid=u.id) }}"><b>{{ u.username }}</b></a></td><td>{{ u.full_name or '-' }}<br><span class="mut small">{{ u.student_code or '' }}</span></td><td>{{ u.role }}</td>
+<td>{{ 'bật' if u.mfa_enabled else ('tắt (tự chọn)' if u.mfa_optout else 'chưa đăng ký') }}</td>
+<td>{% if u.locked %}<b class="bad">Bị khóa</b>{% else %}hoạt động{% endif %}</td>
+<td>{{ fails.get(u.username, 0) }}{% if fails.get(u.username, 0) >= max_fails %} <b class="bad">(chặn)</b>{% endif %}</td><td class="small">{{ u.last_login|vn_time }}</td><td>
+{% for act, label in [('unlock','Mở chặn thử'),('revoke_sessions','Thu hồi phiên'),('reset_mfa','Đặt lại MFA')] %}
+{% if not (act == 'reset_mfa' and u.id == me) %}<form class="inline" method="post" action="{{ url_for('admin_action', uid=u.id, action=act) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sm sec">{{ label }}</button></form> {% endif %}{% endfor %}
+<a class="btn sm" href="{{ url_for('admin_user_detail', uid=u.id) }}">Chi tiết</a></td></tr>{% endfor %}</table></div>{% endblock %}

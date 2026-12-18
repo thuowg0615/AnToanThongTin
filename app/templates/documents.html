@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}<div class="row" style="align-items:center"><h1>Tài liệu</h1><a class="btn" style="flex:0;white-space:nowrap" href="{{ url_for('document_new') }}">+ Thêm tài liệu</a></div>
+<h2>Tài liệu của tôi</h2><div class="card scroll"><table><tr><th>Tiêu đề</th><th>Phân loại</th><th>Chia sẻ</th><th>Cập nhật</th><th></th></tr>
+{% for d in mine %}<tr><td><a href="{{ url_for('document_view', did=d.id) }}">{{ d.title }}</a></td><td>{{ d.category }}</td><td>{{ 'Cả lớp' if d.visibility == 'course' else 'Riêng tư' }}</td><td class="small">{{ d.updated_at|vn_time }}</td>
+<td><a class="btn sec sm" href="{{ url_for('document_edit', did=d.id) }}">Sửa</a>
+<form class="inline" method="post" action="{{ url_for('document_delete', did=d.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sm danger">Xóa</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="mut">Chưa có tài liệu.</td></tr>{% endfor %}</table></div>
+<h2>Tài liệu chung từ giảng viên</h2><div class="card scroll"><table><tr><th>Tiêu đề</th><th>Phân loại</th><th>Đăng bởi</th><th>Cập nhật</th></tr>
+{% for d in shared %}<tr><td><a href="{{ url_for('document_view', did=d.id) }}">{{ d.title }}</a></td><td>{{ d.category }}</td><td>{{ d.owner_name }}</td><td class="small">{{ d.updated_at|vn_time }}</td></tr>
+{% else %}<tr><td colspan="4" class="mut">Chưa có tài liệu chung.</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<h1>{{ 'Thêm tài liệu' if new else 'Sửa tài liệu' }}</h1>
+<form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Tiêu đề</label><input name="title" value="{{ d.title }}" required maxlength="200">
+<label>Phân loại</label><select name="category">{% for c in cats %}<option {{ 'selected' if d.category == c }}>{{ c }}</option>{% endfor %}</select>
+{% if staff %}<label>Chia sẻ</label><select name="visibility"><option value="private" {{ 'selected' if d.visibility != 'course' }}>Riêng tư</option><option value="course" {{ 'selected' if d.visibility == 'course' }}>Cả lớp (sinh viên xem được)</option></select>{% endif %}
+<label>Nội dung (mã hóa AES-GCM khi lưu)</label><textarea name="body" rows="10" maxlength="5000">{{ d.body }}</textarea>
+<p><button>Lưu</button> <a class="btn sec" href="{{ url_for('documents') }}">Hủy</a></p></form>{% endblock %}

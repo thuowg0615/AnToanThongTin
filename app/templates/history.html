@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "_macros.html" import events as ev_table, changes as chg %}{% block body %}<h1>Lịch sử và hoạt động của tôi</h1>
+<h2>Đăng nhập và sự kiện bảo mật</h2><p class="small mut">Gồm cả các lần đăng nhập sai vào tài khoản của bạn (kèm IP và thiết bị) để bạn phát hiện truy cập lạ.</p>{{ ev_table(events) }}
+<h2>Thay đổi dữ liệu của tôi</h2><p class="small mut">Ai đã đổi gì (kể cả giảng viên/quản trị đổi điểm của bạn), từ giá trị nào sang giá trị nào.</p>{{ chg(changes) }}{% endblock %}

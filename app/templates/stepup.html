@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Xác thực lại để vào khu quản trị</h1>
+<p>Thao tác quản trị cần mã TOTP còn mới (trong 5 phút).</p>
+<form method="post" action="{{ url_for('stepup', next=next) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Mã 6 số</label><input name="code" inputmode="numeric" maxlength="7" required autofocus><p><button>Xác nhận</button></p></form></div>{% endblock %}

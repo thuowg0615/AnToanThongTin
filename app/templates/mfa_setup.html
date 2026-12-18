@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Thiết lập xác thực hai yếu tố</h1>
+<p>1. Quét mã QR bằng Google Authenticator / Microsoft Authenticator / Authy.</p>
+<img src="{{ qr }}" alt="QR TOTP" width="220" height="220">
+<p>Hoặc nhập khóa thủ công: <code>{{ secret }}</code></p>
+<p>2. Nhập mã 6 số hiện trên ứng dụng để xác nhận.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Mã 6 số</label><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+<p><button>Xác nhận</button></p></form></div>{% endblock %}

@@ -1,0 +1,50 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Cổng Sinh viên{% endblock %}</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1b2330;--mut:#5b6678;--line:#d9dfe8;--pri:#1f5fd6;--pri2:#e8f0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,Segoe UI,Arial,sans-serif;line-height:1.45}
+header{background:#0f2747;color:#fff;padding:0 18px}header .in{max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;min-height:52px}
+header a{color:#cfe0ff;text-decoration:none;padding:6px 8px;border-radius:6px;font-size:.93rem}header a:hover{background:#1c3d6b;color:#fff}
+header .brand{font-weight:700;color:#fff;font-size:1.05rem}header .sp{flex:1}header .who{font-size:.85rem;color:#a9c3ee}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.75rem;background:var(--pri2);color:var(--pri);font-weight:600}
+.bell{background:#d92d20;color:#fff;border-radius:10px;padding:0 7px;font-size:.75rem}
+main{max-width:1180px;margin:20px auto;padding:0 16px}
+h1{font-size:1.45rem;margin:.2em 0 .6em}h2{font-size:1.1rem;margin:1.2em 0 .5em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.grid .card{margin:0}
+.big{font-size:1.9rem;font-weight:700}.mut{color:var(--mut)}.small{font-size:.85rem}
+label{display:block;margin:10px 0 3px;font-weight:600;font-size:.92rem}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid #9aa5b5;border-radius:6px;font-size:.97rem;font-family:inherit;background:#fff}
+button,.btn{display:inline-block;padding:8px 14px;border:0;border-radius:6px;background:var(--pri);color:#fff;font-size:.93rem;cursor:pointer;text-decoration:none}
+button.sec,.btn.sec{background:#e7ebf2;color:var(--ink)}button.danger{background:#c62828}button.sm{padding:4px 10px;font-size:.82rem}
+form.inline{display:inline}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:130px}.row>button{flex:0}
+.flash{background:#fff4e5;border:1px solid #f0b46a;padding:9px 12px;border-radius:8px;margin:10px 0}
+.note{background:#e8f6ee;border:1px solid #8fd0a8;padding:9px 12px;border-radius:8px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;background:#fff}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f0f3f8;font-weight:600}.scroll{overflow-x:auto}
+code,.mono{font-family:ui-monospace,Consolas,monospace}.codes{background:#f3f5f8;padding:12px;border-radius:6px;columns:2;font-size:1.05rem}
+.sev-Critical{background:#7a0019;color:#fff}.sev-High{background:#fde4e4}.sev-Medium{background:#fff4d6}.sev-Low{background:#e7f1ff}.sev-Info{background:#f6f7fa}
+.ok{color:#146c2e;font-weight:700}.bad{color:#b00020;font-weight:700}
+.old{background:#fde4e4;text-decoration:line-through;padding:0 3px;white-space:pre-wrap}.new{background:#dff5e6;padding:0 3px;white-space:pre-wrap}
+.diff{margin:2px 0}.pre{white-space:pre-wrap}details summary{cursor:pointer;color:var(--pri)}
+.auth{max-width:460px;margin:40px auto}
+</style></head><body>
+<header><div class="in">
+<a class="brand" href="{{ url_for('index') }}">🎓 Cổng Sinh viên</a>
+{% if cu %}
+<a href="{{ url_for('home') }}">Trang chủ</a>
+<a href="{{ url_for('grades') if cu.role == 'student' else url_for('staff_grades') }}">{{ 'Điểm của tôi' if cu.role == 'student' else 'Quản lý điểm' }}</a>
+<a href="{{ url_for('documents') }}">Tài liệu</a><a href="{{ url_for('profile') }}">Hồ sơ</a>
+<a href="{{ url_for('security') }}">Bảo mật</a><a href="{{ url_for('history') }}">Lịch sử</a>
+{% if cu.role == 'admin' %}<a href="{{ url_for('soc_dashboard') }}">SOC</a><a href="{{ url_for('admin_users') }}">Người dùng</a>
+<a href="{{ url_for('admin_changes') }}">Thay đổi dữ liệu</a><a href="{{ url_for('admin_audit') }}">Nhật ký hệ thống</a>{% endif %}
+<span class="sp"></span>
+<span class="who">{{ cu.full_name or cu.username }} <span class="badge">{{ cu.role }}</span>{% if unread %} <span class="bell" title="Thông báo mới">{{ unread }}</span>{% endif %}</span>
+<form class="inline" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sec sm">Đăng xuất</button></form>
+{% endif %}
+</div></header>
+<main>
+{% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main></body></html>

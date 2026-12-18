@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Tạo bộ mã khôi phục mới</h1>
+<p>Xác nhận bằng mã TOTP hiện tại. Bộ cũ sẽ vô hiệu.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Mã 6 số</label><input name="code" inputmode="numeric" maxlength="7" required><p><button>Tạo mã mới</button></p></form></div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}<div class="card auth"><h1>Đặt lại MFA (mất thiết bị)</h1>
+<p class="small">Cần mật khẩu <b>và</b> một mã khôi phục chưa dùng. Sau khi đặt lại, mã khôi phục cũ bị thu hồi. Tài khoản quản trị không tự đặt lại được.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Tên đăng nhập</label><input name="username" required><label>Mật khẩu</label><input name="password" type="password" required>
+<label>Mã khôi phục</label><input name="code" placeholder="XXXXX-XXXXX" required><p><button>Đặt lại MFA</button></p></form></div>{% endblock %}

@@ -1,0 +1,6 @@
+TÀI KHOẢN DEMO (chỉ dùng để học; không đưa lên Git)
+
+quantri  | vai trò admin    | mật khẩu Admin-He-Thong-2026! | khóa TOTP XWPBFICQG3PSCXW2LGHXFOK53CQBKGUK | QR: demo_qr/quantri.png
+gv01     | vai trò lecturer | mật khẩu GiangVien-Demo-2026! | khóa TOTP RE43Q3WLDHYZ3HI7ZAEGEGAQT3MYNMLI | QR: demo_qr/gv01.png
+sv01     | vai trò student  | mật khẩu SinhVien-Demo-2026! | khóa TOTP AZKFT6HW4TZTLZWY3OMVJ6IDMFLSO2RD | QR: demo_qr/sv01.png
+sv02     | vai trò student  | mật khẩu SinhVien-Demo-2026! | khóa TOTP Z4FPMNGHIHCUYT4YGNQQFYQTJ43ZT5DV | QR: demo_qr/sv02.png

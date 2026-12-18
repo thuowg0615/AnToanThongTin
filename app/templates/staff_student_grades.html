@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}<h1>Điểm của {{ s.full_name }} <span class="mut small">({{ s.student_code }})</span></h1>
+<p><a href="{{ url_for('staff_grades') }}">← Danh sách sinh viên</a></p>
+<div class="card scroll"><table><tr><th>Mã môn</th><th>Tên môn</th><th>Tín chỉ</th><th>Học kỳ</th><th>Điểm</th><th>Cập nhật</th><th></th></tr>
+{% for r in rows %}<tr><td>{{ r.course_code }}</td>
+<td><input form="u{{ r.id }}" name="course_name" value="{{ r.course_name }}"></td><td><input form="u{{ r.id }}" name="credits" value="{{ r.credits }}" size="2"></td>
+<td><input form="u{{ r.id }}" name="term" value="{{ r.term }}" size="7"></td><td><input form="u{{ r.id }}" name="score" value="{{ r.score }}" size="4"></td>
+<td class="small">{{ r.updated_at|vn_time }}<br>{{ r.updated_by }}</td>
+<td><form id="u{{ r.id }}" class="inline" method="post" action="{{ url_for('staff_grade_update', gid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sm">Lưu</button></form>
+<form class="inline" method="post" action="{{ url_for('staff_grade_delete', gid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="sm danger">Xóa</button></form></td></tr>
+{% else %}<tr><td colspan="7" class="mut">Chưa có điểm.</td></tr>{% endfor %}</table></div>
+<h2>Thêm điểm</h2><form class="card" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row"><div><label>Mã môn</label><input name="course_code" required></div><div><label>Tên môn</label><input name="course_name" required></div>
+<div><label>Tín chỉ</label><input name="credits" value="3" required></div><div><label>Học kỳ</label><input name="term" placeholder="2026-1" required></div>
+<div><label>Điểm (0–10)</label><input name="score" required></div><button>Thêm</button></div></form>{% endblock %}
