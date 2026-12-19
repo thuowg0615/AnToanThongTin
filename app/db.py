@@ -129,6 +129,12 @@ def init_db():
         cols = {r["name"] for r in db.execute(f"PRAGMA table_info({table})")}
         if column not in cols:
             db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+    # Email Gmail cũ còn dấu chấm (a.bc@gmail.com) -> dạng chuẩn abc@gmail.com, bỏ qua nếu trùng với tài khoản khác
+    from .emailcheck import canonical
+    for r in db.execute("SELECT id, email FROM users").fetchall():
+        c = canonical(r["email"])
+        if c != r["email"] and not db.execute("SELECT 1 FROM users WHERE email=?", (c,)).fetchone():
+            db.execute("UPDATE users SET email=? WHERE id=?", (c, r["id"]))
 
 
 # ====================================================================

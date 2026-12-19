@@ -11,6 +11,7 @@ import qrcode.image.svg
 from flask import (Blueprint, abort, current_app, flash, redirect, render_template,
                    request, session, url_for)
 
+from .emailcheck import canonical, validate_email
 from .db import (count_users, get_db, get_user, get_user_by_email, log_event,
                  mfa_required, record_device, update_password)
 from .extensions import limiter
@@ -197,10 +198,10 @@ def index():
 @limiter.limit("10 per hour", methods=["POST"])
 def register():
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
+        email, err = validate_email(request.form.get("email", ""))
         password = request.form.get("password", "")
-        if "@" not in email or len(email) > 254:
-            flash("Email không hợp lệ.")
+        if err:
+            flash(err)
         elif len(password) < 10:
             flash("Mật khẩu tối thiểu 10 ký tự.")
         else:
@@ -221,7 +222,7 @@ def register():
 @limiter.limit("20 per 15 minutes", methods=["POST"])
 def login():
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
+        email = canonical(request.form.get("email", ""))
         password = request.form.get("password", "")
         user = get_db().execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
 
@@ -316,7 +317,7 @@ def forgot():
     Một ô nhập duy nhất; 6 chữ số thì kiểm tra như OTP, ngược lại kiểm tra như mã khôi phục.
     Mọi lỗi dùng chung một thông báo + bộ đếm khóa như đăng nhập (không lộ email có tồn tại hay không)."""
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
+        email = canonical(request.form.get("email", ""))
         code = request.form.get("code", "").strip()
         new = request.form.get("new_password", "")
         confirm = request.form.get("confirm_password", "")

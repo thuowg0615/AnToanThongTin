@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}DocSecure MFA{% endblock %}</title>
+  <title>{% block title %}TàngKinhCác 2.0{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   {# nav_user do context processor trong app/__init__.py cấp: có giá trị khi đã đăng nhập đầy đủ #}
   {% if nav_user and not hide_nav %}
   <nav class="navbar">
-    <a href="{{ url_for('auth.dashboard') }}" class="navbar-brand">DocSecure MFA</a>
+    <a href="{{ url_for('auth.dashboard') }}" class="navbar-brand">TàngKinhCác 2.0</a>
 
     <div class="navbar-links">
       {% if nav_user.role == 'admin' %}

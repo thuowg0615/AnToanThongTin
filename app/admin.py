@@ -18,6 +18,7 @@ from .auth import admin_required, confirm_identity, get_user, login_required, ne
 from .db import (count_unused_recovery_codes, delete_user, get_db, list_devices, list_logs,
                  list_users, log_event, mfa_required, reset_mfa, set_active,
                  set_mfa_required, set_role, set_temp_password)
+from .emailcheck import validate_email
 from .extensions import limiter
 from .security import hash_password
 
@@ -60,12 +61,12 @@ def new_user():
     """Admin tạo tài khoản mới, KHÔNG cần xác thực 2 lớp để tạo. Tài khoản mới chưa có TOTP:
     khi chính người đó đăng nhập, hệ thống vẫn bắt đăng ký và dùng xác thực 2 lớp như mọi tài khoản."""
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
+        email, err = validate_email(request.form.get("email", ""))
         name = request.form.get("display_name", "").strip()
         role = request.form.get("role", "user")
         pw = request.form.get("password", "")
-        if "@" not in email or len(email) > 254:
-            flash("Email không hợp lệ.")
+        if err:
+            flash(err)
         elif role not in ("user", "admin"):
             flash("Role không hợp lệ.")
         elif len(pw) < 10:

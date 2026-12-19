@@ -6,13 +6,14 @@ import sys
 
 from app import create_app
 from app.db import get_db, set_role
+from app.emailcheck import canonical
 
 if len(sys.argv) != 2:
     sys.exit("Cách dùng: python make_admin.py <email>")
 
 app = create_app()
 with app.app_context():
-    user = get_db().execute("SELECT id FROM users WHERE email=?", (sys.argv[1].strip().lower(),)).fetchone()
+    user = get_db().execute("SELECT id FROM users WHERE email=?", (canonical(sys.argv[1]),)).fetchone()
     if user is None:
         sys.exit("Không tìm thấy tài khoản.")
     set_role(user["id"], "admin")

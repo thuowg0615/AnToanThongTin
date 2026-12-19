@@ -3,7 +3,7 @@
 {% block body %}
 <h1>Thêm người dùng</h1>
 <p>Tạo tài khoản mới mà không cần xác thực 2 lớp. Người dùng này vẫn phải đăng ký TOTP và xác thực 2 lớp bình thường ở lần đăng nhập đầu tiên.</p>
-<form method="post">
+<form method="post" novalidate>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Email <input name="email" type="email" required autofocus></label>
   <label>Tên hiển thị (tùy chọn) <input name="display_name" maxlength="100"></label>

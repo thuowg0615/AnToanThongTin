@@ -203,7 +203,7 @@ def test_admin_adds_user_without_2fa_but_user_still_must_enroll(app):
 
 def test_admin_add_user_validation_and_permission(app):
     a = admin_client(app)
-    for data, msg in [({"email": "x", "password": PW}, "Email không hợp lệ"),
+    for data, msg in [({"email": "x", "password": PW}, "đúng một ký tự @"),
                       ({"email": "ok@example.com", "password": "ngan"}, "tối thiểu 10"),
                       ({"email": "ok@example.com", "password": PW, "role": "root"}, "Role không hợp lệ")]:
         assert msg in a.post("/admin/users/new", data=data).get_data(as_text=True)
