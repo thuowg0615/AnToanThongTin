@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Thêm người dùng{% endblock %}
+{% block body %}
+<h1>Thêm người dùng</h1>
+<p>Tạo tài khoản mới mà không cần xác thực 2 lớp. Người dùng này vẫn phải đăng ký TOTP và xác thực 2 lớp bình thường ở lần đăng nhập đầu tiên.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Email <input name="email" type="email" required autofocus></label>
+  <label>Tên hiển thị (tùy chọn) <input name="display_name" maxlength="100"></label>
+  <label>Mật khẩu ban đầu (tối thiểu 10 ký tự) <input name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+  <label>Role
+    <select name="role"><option value="user">user</option><option value="admin">admin</option></select>
+  </label>
+  <button>Tạo tài khoản</button>
+</form>
+<p><a href="{{ url_for('admin.users') }}">Hủy</a></p>
+{% endblock %}

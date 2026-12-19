@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Quên mật khẩu{% endblock %}
+{% block body %}
+<h1>Quên mật khẩu</h1>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="email" type="email" placeholder="Email" required autofocus>
+  <input name="code" placeholder="Mã OTP (6 số) hoặc mã khôi phục (10 ký tự)" maxlength="10" autocomplete="off" required>
+  <input name="new_password" type="password" minlength="10" placeholder="Mật khẩu mới (tối thiểu 10 ký tự)" autocomplete="new-password" required>
+  <input name="confirm_password" type="password" minlength="10" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" required>
+  <button>Đặt lại mật khẩu</button>
+</form>
+<p class="muted">Nếu bạn bị mất thiết bị, quên mật khẩu hoặc quên mã khôi phục? 
+    <br> 
+    Hãy liên hệ quản trị viên{% if contact_email %} qua email <strong>{{ contact_email }}</strong>{% endif %} để được cấp lại mật khẩu tạm thời hoặc mã khôi phục.</p>
+<p><a href="{{ url_for('auth.login') }}">Quay lại đăng nhập</a></p>
+{% endblock %}

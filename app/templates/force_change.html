@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% set hide_nav = true %}
+{% block title %}Đổi mật khẩu bắt buộc{% endblock %}
+{% block body %}
+<h1>Đặt mật khẩu mới</h1>
+<p>Bạn vừa đăng nhập bằng <strong>mật khẩu tạm</strong> do quản trị viên cấp. Hãy đặt mật khẩu của riêng bạn để tiếp tục.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="new_password" type="password" minlength="10" placeholder="Mật khẩu mới (tối thiểu 10 ký tự)" autocomplete="new-password" required autofocus>
+  <input name="confirm_password" type="password" minlength="10" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password" required>
+  <button>Đổi mật khẩu</button>
+</form>
+<form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="small">Đăng xuất</button></form>
+{% endblock %}

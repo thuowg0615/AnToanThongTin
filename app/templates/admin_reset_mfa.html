@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Đặt lại MFA{% endblock %}
+{% block body %}
+<h1>Đặt lại MFA</h1>
+<p>Bạn sắp xóa secret TOTP và toàn bộ mã khôi phục của <strong>{{ t.email }}</strong>. Lần đăng nhập sau, người này phải đăng ký MFA mới. Chỉ làm khi họ mất cả thiết bị lẫn mã khôi phục và bạn đã xác minh đúng người.</p>
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if use_totp %}
+  <p>Nhập mã TOTP <em>mới</em> của bạn để xác nhận.</p>
+  <input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required autofocus>
+  {% else %}
+  <p>Nhập lại mật khẩu của bạn để xác nhận.</p>
+  <input name="password" type="password" required autofocus>
+  {% endif %}
+  <button class="danger">Đặt lại MFA</button>
+</form>
+<p><a href="{{ url_for('admin.users') }}">Hủy</a></p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Mật khẩu tạm{% endblock %}
+{% block body %}
+<h1>Đã cấp mật khẩu tạm</h1>
+<p>Tài khoản: <strong>{{ t.email }}</strong></p>
+<p>Mật khẩu tạm (chỉ hiện một lần, không thể xem lại):</p>
+<ul class="codes"><li><code class="rc">{{ temp }}</code></li></ul>
+<p>Hiệu lực 24 giờ. Người dùng phải đổi mật khẩu ngay khi đăng nhập{% if reset %} rồi đăng ký MFA mới và nhận bộ mã khôi phục mới{% endif %}.</p>
+<p><a href="{{ url_for('admin.users') }}">Về Quản lý tài khoản</a></p>
+{% endblock %}

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% set hide_nav = true %}{# trang này chỉ có link "Vào trang chính", không hiện navbar #}
 {% block body %}
-<h1>MFA đã được bật</h1>
-<p><strong>Lưu 8 mã khôi phục này ngay.</strong> Mỗi mã dùng được 1 lần và sẽ không hiển thị lại.</p>
+<h1>{{ 'Đã cấp lại mã khôi phục' if regenerated else 'MFA đã được bật' }}</h1>
+<p><strong>Lưu 8 mã khôi phục này ngay.</strong> Mỗi mã dùng được 1 lần và sẽ không hiển thị lại.{% if regenerated %} Các mã cũ đã mất hiệu lực.{% endif %}</p>
 <ul class="codes">{% for c in codes %}<li><code class="rc">{{ c }}</code></li>{% endfor %}</ul>
 <p><a href="{{ url_for('auth.dashboard') }}">Vào trang chính</a></p>
 {% endblock %}

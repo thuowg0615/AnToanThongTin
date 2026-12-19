@@ -71,7 +71,7 @@ a:hover { color: var(--primary-dark); }
 .btn-logout:hover { background-color: #fff; color: var(--primary-dark); }
 
 /* ================== KHUNG NỘI DUNG ================== */
-.container { max-width: 1040px; margin: 28px auto; padding: 0 20px; }
+.container { max-width: 100%; margin: 28px auto; padding: 0 20px; box-sizing: border-box;}
 .container.narrow { max-width: 440px; margin-top: 56px; }
 
 .card {

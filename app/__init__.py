@@ -22,6 +22,7 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.getenv("SECRET_KEY", ""),
         MFA_ENC_KEY=os.getenv("MFA_ENC_KEY", ""),
+        ADMIN_CONTACT_EMAIL=os.getenv("ADMIN_CONTACT_EMAIL", ""),
         DATABASE=os.path.join(app.instance_path, "app.db"),
         CSRF_ENABLED=True,
         SESSION_COOKIE_HTTPONLY=True,
@@ -78,7 +79,8 @@ def create_app(test_config=None):
         from .auth import must_enroll
         from .db import get_user
         user = get_user(session["uid"]) if "uid" in session else None
-        if user is not None and user["is_active"] and not must_enroll(user):
+        if (user is not None and user["is_active"] and not must_enroll(user)
+                and not user["must_change_password"]):
             return {"nav_user": user}
         return {"nav_user": None}
 

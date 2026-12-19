@@ -1,16 +1,30 @@
+"""Nhóm 1 (phía admin): Quản lý tài khoản — xem, chặn/mở chặn, xóa, đổi role,
+bật/tắt xác thực 2 lớp (mật khẩu + TOTP) cho toàn hệ thống.
 
+Mọi route yêu cầu role admin (đọc từ DB mỗi request). Admin không được tự chặn/xóa/hạ quyền
+của chính mình để tránh tự khóa hệ thống. Mọi thao tác đều ghi nhật ký
+(ADMIN_*), thao tác xóa tài khoản yêu cầu xác thực lại.
+
+Riêng trang Nhật ký hoạt động (/admin/logs) mở cho mọi người dùng đã đăng nhập:
+admin xem toàn hệ thống, user chỉ xem hoạt động của chính mình."""
+import secrets
+import sqlite3
 import time
 
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
                    session, url_for)
 
 from .auth import admin_required, confirm_identity, get_user, login_required, needs_totp
-from .db import (count_unused_recovery_codes, delete_user, list_devices, list_logs,
-                 list_users, log_event, mfa_required, set_active, set_mfa_required,
-                 set_role)
+from .db import (count_unused_recovery_codes, delete_user, get_db, list_devices, list_logs,
+                 list_users, log_event, mfa_required, reset_mfa, set_active,
+                 set_mfa_required, set_role, set_temp_password)
 from .extensions import limiter
+from .security import hash_password
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
+
+TEMP_TTL = 24 * 3600   # mật khẩu tạm có hiệu lực 24 giờ
+_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"   # bỏ ký tự dễ nhầm (0/O, 1/l/I)
 
 
 def _log(event, target, detail=""):
@@ -37,6 +51,94 @@ def _is_self(target):
 def users():
     return render_template("admin_users.html", users=list_users(), me=session["uid"], now=int(time.time()),
                            mfa_on=mfa_required())
+
+
+@bp.route("/users/new", methods=["GET", "POST"])
+@admin_required
+@limiter.limit("20 per 15 minutes", methods=["POST"])
+def new_user():
+    """Admin tạo tài khoản mới, KHÔNG cần xác thực 2 lớp để tạo. Tài khoản mới chưa có TOTP:
+    khi chính người đó đăng nhập, hệ thống vẫn bắt đăng ký và dùng xác thực 2 lớp như mọi tài khoản."""
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        name = request.form.get("display_name", "").strip()
+        role = request.form.get("role", "user")
+        pw = request.form.get("password", "")
+        if "@" not in email or len(email) > 254:
+            flash("Email không hợp lệ.")
+        elif role not in ("user", "admin"):
+            flash("Role không hợp lệ.")
+        elif len(pw) < 10:
+            flash("Mật khẩu ban đầu tối thiểu 10 ký tự.")
+        elif len(name) > 100:
+            flash("Tên hiển thị tối đa 100 ký tự.")
+        else:
+            try:
+                get_db().execute(
+                    "INSERT INTO users(email, password_hash, display_name, role, created_at) VALUES (?,?,?,?,?)",
+                    (email, hash_password(pw), name or None, role, int(time.time())))
+            except sqlite3.IntegrityError:
+                flash("Email đã được đăng ký.")
+            else:
+                new = get_db().execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+                _log("ADMIN_CREATE_USER", new, f"role={role}")
+                flash(f"Đã tạo tài khoản {email}. Người này vẫn phải đăng ký và dùng xác thực 2 lớp ở lần đăng nhập đầu tiên.")
+                return redirect(url_for("admin.users"))
+    return render_template("admin_user_new.html")
+
+
+@bp.route("/users/<int:user_id>/reset-mfa", methods=["GET", "POST"])
+@admin_required
+@limiter.limit("10 per 15 minutes", methods=["POST"])
+def reset_user_mfa(user_id):
+    """Cứu hộ khi người dùng mất cả thiết bị lẫn mã khôi phục: xóa secret + mã khôi phục của họ.
+    Cần admin xác thực lại; lần đăng nhập sau người đó phải đăng ký MFA mới."""
+    target = _target_or_404(user_id)
+    if _is_self(target):
+        return redirect(url_for("admin.users"))
+    me = get_user(session["uid"])
+    if request.method == "POST":
+        ok, locked = confirm_identity(me)
+        if locked:
+            session.clear()
+            flash("Sai quá nhiều lần, tài khoản bị khóa tạm thời.")
+            return redirect(url_for("auth.login"))
+        if ok:
+            reset_mfa(user_id)
+            _log("ADMIN_RESET_MFA", target)
+            flash(f"Đã đặt lại MFA của {target['email']}. Người này phải đăng ký MFA mới khi đăng nhập.")
+            return redirect(url_for("admin.users"))
+        flash("Xác thực không đúng, chưa đặt lại MFA.")
+    return render_template("admin_reset_mfa.html", t=target, use_totp=needs_totp(me))
+
+
+@bp.route("/users/<int:user_id>/temp-password", methods=["GET", "POST"])
+@admin_required
+@limiter.limit("10 per 15 minutes", methods=["POST"])
+def temp_password(user_id):
+    """Cấp mật khẩu tạm cho người dùng quên mật khẩu / mất thiết bị. Admin xác thực lại; hệ thống TỰ SINH mật
+    khẩu ngẫu nhiên và chỉ hiện một lần cho admin. Người dùng phải đổi ngay khi đăng nhập; hết hạn sau 24 giờ.
+    Tùy chọn đặt lại MFA (khi mất thiết bị) để họ đăng ký TOTP và nhận mã khôi phục mới."""
+    target = _target_or_404(user_id)
+    if _is_self(target):
+        return redirect(url_for("admin.users"))
+    me = get_user(session["uid"])
+    if request.method == "POST":
+        ok, locked = confirm_identity(me)
+        if locked:
+            session.clear()
+            flash("Sai quá nhiều lần, tài khoản bị khóa tạm thời.")
+            return redirect(url_for("auth.login"))
+        if ok:
+            temp = "".join(secrets.choice(_ALPHABET) for _ in range(14))
+            set_temp_password(user_id, hash_password(temp), int(time.time()) + TEMP_TTL)
+            reset = request.form.get("reset_mfa") == "1"
+            if reset:
+                reset_mfa(user_id)
+            _log("ADMIN_TEMP_PASSWORD", target, f"reset_mfa={'yes' if reset else 'no'}")
+            return render_template("admin_temp_done.html", t=target, temp=temp, reset=reset)   # chỉ hiện một lần
+        flash("Xác thực không đúng, chưa cấp mật khẩu tạm.")
+    return render_template("admin_temp_password.html", t=target, use_totp=needs_totp(me))
 
 
 @bp.route("/users/<int:user_id>")

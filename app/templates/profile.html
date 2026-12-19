@@ -23,15 +23,29 @@
 <h2>Đổi mật khẩu</h2>
 <form method="post" action="{{ url_for('account.change_password') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if has_mfa %}
+  <p>Xác thực bằng <strong>mã OTP</strong> hoặc <strong>một mã khôi phục</strong> (chỉ cần một trong hai).</p>
+  <label>Mã OTP (6 số) <input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+  <label>Hoặc mã khôi phục <input name="code" autocomplete="off" placeholder="10 ký tự"></label>
+  {% else %}
   <label>Mật khẩu hiện tại <input name="current_password" type="password" autocomplete="current-password" required></label>
+  {% endif %}
   <label>Mật khẩu mới (tối thiểu 10 ký tự) <input name="new_password" type="password" minlength="10" autocomplete="new-password" required></label>
   <label>Nhập lại mật khẩu mới <input name="confirm_password" type="password" minlength="10" autocomplete="new-password" required></label>
-  {% if use_totp %}
-  <label>Mã TOTP mới (6 số) <input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
-  {% endif %}
   <button>Đổi mật khẩu</button>
 </form>
 <p class="muted">Nhập sai 5 lần liên tiếp, tài khoản sẽ bị khóa 15 phút.</p>
+
+{% if user.mfa_enabled %}
+<h2>Mã khôi phục</h2>
+<p>Còn <strong>{{ recovery_left }}</strong> mã khôi phục chưa dùng. Quên hoặc làm mất mã? Cấp bộ mới (8 mã); toàn bộ mã cũ sẽ mất hiệu lực.</p>
+<form method="post" action="{{ url_for('account.regenerate_recovery') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Mật khẩu hiện tại <input name="current_password" type="password" autocomplete="current-password" required></label>
+  <label>Mã TOTP mới (6 số) <input name="token" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+  <button>Cấp lại mã khôi phục</button>
+</form>
+{% endif %}
 
 <h2>Thiết bị đã đăng nhập</h2>
 {% if devices %}

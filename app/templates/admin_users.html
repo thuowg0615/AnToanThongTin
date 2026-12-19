@@ -2,6 +2,7 @@
 {% block title %}Quản lý tài khoản{% endblock %}
 {% block body %}
 <h1>Quản lý tài khoản</h1>
+<p><a class="btn" href="{{ url_for('admin.new_user') }}">+ Thêm người dùng</a></p>
 <table>
   <thead><tr><th>Email</th><th>Role</th><th>Trạng thái</th><th>Xác thực</th><th>Thao tác</th></tr></thead>
   <tbody>
@@ -38,6 +39,8 @@
           </select>
           <button class="small">Đổi role</button>
         </form>
+        <a class="btn small" href="{{ url_for('admin.temp_password', user_id=u.id) }}">Cấp mật khẩu tạm</a>
+        {% if u.mfa_enabled %}<a class="btn small" href="{{ url_for('admin.reset_user_mfa', user_id=u.id) }}">Đặt lại MFA</a>{% endif %}
         <a class="btn danger small" href="{{ url_for('admin.delete', user_id=u.id) }}">Xóa</a>
       </div>
       {% else %}<span class="muted">—</span>{% endif %}

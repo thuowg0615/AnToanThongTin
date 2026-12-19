@@ -12,7 +12,7 @@ from flask import (Blueprint, abort, current_app, flash, redirect, render_templa
                    request, session, url_for)
 
 from .db import (count_users, get_db, get_user, get_user_by_email, log_event,
-                 mfa_required, record_device)
+                 mfa_required, record_device, update_password)
 from .extensions import limiter
 from .security import (DUMMY_HASH, decrypt_secret, encrypt_secret, hash_password,
                        hash_recovery, verify_password, verify_totp)
@@ -54,6 +54,12 @@ def login_required(view):
             session.clear()
             flash("Tài khoản không còn khả dụng.")
             return redirect(url_for("auth.login"))
+        if user["must_change_password"]:
+            # Đang dùng mật khẩu tạm: chỉ được vào trang đổi mật khẩu (hoặc đăng xuất), đổi xong mới tới bước đăng ký MFA.
+            # Trả về view ngay để không rơi vào kiểm tra must_enroll bên dưới (nếu không sẽ lặp chuyển hướng).
+            if request.endpoint in ("account.force_change", "auth.logout"):
+                return view(*a, **kw)
+            return redirect(url_for("account.force_change"))
         if must_enroll(user) and request.endpoint not in ("auth.mfa_setup", "auth.logout"):
             return redirect(url_for("auth.mfa_setup"))
         return view(*a, **kw)
@@ -107,7 +113,7 @@ def fail_notice(user_id, locked, what="Email hoặc mật khẩu không đúng."
     return f"{what} Bạn còn {left} lần thử trước khi tài khoản bị khóa {lock_minutes()} phút."
 
 
-def unknown_email_notice(email):
+def unknown_email_notice(email, what="Email hoặc mật khẩu không đúng."):
     """Email chưa đăng ký: đếm và khóa y như tài khoản thật để thông báo không tiết lộ email có tồn tại."""
     db = get_db()
     email = email[:254]
@@ -126,8 +132,19 @@ def unknown_email_notice(email):
         " locked_until=excluded.locked_until", (email, new_fails, new_lock))
     if fails >= MAX_FAILS:
         return f"Bạn đã nhập sai {MAX_FAILS} lần liên tiếp. Tài khoản bị khóa {lock_minutes()} phút."
-    return (f"Email hoặc mật khẩu không đúng. Bạn còn {MAX_FAILS - fails} lần thử "
+    return (f"{what} Bạn còn {MAX_FAILS - fails} lần thử "
             f"trước khi tài khoản bị khóa {lock_minutes()} phút.")
+
+
+def contact_email():
+    """Email liên hệ admin hiển thị ở trang Quên mật khẩu: ADMIN_CONTACT_EMAIL trong .env,
+    nếu để trống thì dùng email của admin đang hoạt động đầu tiên."""
+    configured = current_app.config.get("ADMIN_CONTACT_EMAIL")
+    if configured:
+        return configured
+    row = get_db().execute(
+        "SELECT email FROM users WHERE role='admin' AND is_active=1 ORDER BY id LIMIT 1").fetchone()
+    return row["email"] if row else None
 
 
 def finish_login(user):
@@ -136,6 +153,8 @@ def finish_login(user):
     session["uid"] = user["id"]
     get_db().execute("UPDATE users SET failed_attempts=0 WHERE id=?", (user["id"],))
     log_event(user["id"], user["email"], "LOGIN_OK")
+    if user["must_change_password"]:
+        log_event(user["id"], user["email"], "TEMP_PASSWORD_LOGIN")
     if record_device(user["id"]):
         log_event(user["id"], user["email"], "NEW_DEVICE")
 
@@ -219,6 +238,9 @@ def login():
         elif not verify_password(user["password_hash"], password):
             locked = register_fail(user, "PASSWORD_FAIL")
             flash(fail_notice(user["id"], locked))
+        elif user["must_change_password"] and user["temp_expires"] < now():
+            log_event(user["id"], email, "TEMP_PASSWORD_EXPIRED")
+            flash("Mật khẩu tạm đã hết hạn. Vui lòng liên hệ quản trị viên để được cấp lại.")
         else:
             log_event(user["id"], email, "PASSWORD_OK")
             if needs_totp(user):
@@ -287,6 +309,66 @@ def login_recovery():
     return render_template("login_recovery.html")
 
 
+@bp.route("/forgot", methods=["GET", "POST"])
+@limiter.limit("10 per 15 minutes", methods=["POST"])
+def forgot():
+    """Quên mật khẩu: chỉ cần MỘT trong hai: mã OTP hiện tại (6 số) HOẶC một mã khôi phục chưa dùng (10 ký tự).
+    Một ô nhập duy nhất; 6 chữ số thì kiểm tra như OTP, ngược lại kiểm tra như mã khôi phục.
+    Mọi lỗi dùng chung một thông báo + bộ đếm khóa như đăng nhập (không lộ email có tồn tại hay không)."""
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        code = request.form.get("code", "").strip()
+        new = request.form.get("new_password", "")
+        confirm = request.form.get("confirm_password", "")
+        what = "Email, mã OTP hoặc mã khôi phục không đúng (hoặc tài khoản chưa đăng ký MFA)."
+        user = get_db().execute("SELECT * FROM users WHERE email=?", (email,)).fetchone()
+
+        if len(new) < 10:
+            flash("Mật khẩu mới tối thiểu 10 ký tự.")
+        elif new != confirm:
+            flash("Mật khẩu mới và phần nhập lại không khớp.")
+        elif user is None:
+            verify_password(DUMMY_HASH, new)
+            log_event(None, email, "UNKNOWN_USER", "forgot")
+            flash(unknown_email_notice(email, what))
+        elif not user["is_active"]:
+            log_event(user["id"], email, "DISABLED_ATTEMPT", "forgot")
+            flash("Tài khoản đã bị chặn bởi quản trị viên. Vui lòng liên hệ quản trị viên.")
+        elif user["locked_until"] > now():
+            log_event(user["id"], email, "LOCKED_ATTEMPT", "forgot")
+            flash(locked_notice(user["locked_until"]))
+        else:
+            db = get_db()
+            step, row = None, None
+            if user["mfa_enabled"] and user["totp_secret_enc"]:
+                if code.isdigit() and len(code) == 6:        # nhập mã OTP
+                    secret = decrypt_secret(enc_key(), user["totp_secret_enc"])
+                    step = verify_totp(secret, code, user["last_totp_step"], time.time())
+                else:                                         # nhập mã khôi phục
+                    row = db.execute(
+                        "SELECT id FROM recovery_codes WHERE user_id=? AND code_hash=? AND used=0",
+                        (user["id"], hash_recovery(code))).fetchone()
+            if step is None and row is None:
+                locked = register_fail(user, "RESET_FAIL")
+                flash(fail_notice(user["id"], locked, what))
+            else:
+                db.execute("UPDATE users SET failed_attempts=0 WHERE id=?", (user["id"],))
+                if step is not None:                          # OTP đã dùng: không dùng lại được
+                    db.execute("UPDATE users SET last_totp_step=? WHERE id=?", (step, user["id"]))
+                else:                                         # mã khôi phục chỉ dùng một lần
+                    db.execute("UPDATE recovery_codes SET used=1 WHERE id=?", (row["id"],))
+                update_password(user["id"], hash_password(new))
+                log_event(user["id"], email, "PASSWORD_RESET", "bằng OTP" if step is not None else "bằng mã khôi phục")
+                left = db.execute("SELECT COUNT(*) FROM recovery_codes WHERE user_id=? AND used=0",
+                                  (user["id"],)).fetchone()[0]
+                msg = "Đã đặt lại mật khẩu, hãy đăng nhập bằng mật khẩu mới."
+                if left <= 2:
+                    msg += f" Chỉ còn {left} mã khôi phục, hãy cấp lại bộ mã mới trong mục Thông tin cá nhân."
+                flash(msg)
+                return redirect(url_for("auth.login"))
+    return render_template("forgot.html", contact_email=contact_email())
+
+
 @bp.route("/logout", methods=["POST"])
 def logout():
     user = get_user(session["uid"]) if "uid" in session else None
@@ -300,6 +382,17 @@ def logout():
 @login_required
 def dashboard():
     return render_template("dashboard.html", user=get_user(session["uid"]))
+
+
+def issue_recovery_codes(user_id):
+    """Xóa toàn bộ mã khôi phục cũ (kể cả mã chưa dùng) rồi cấp bộ 8 mã mới.
+    Chỉ lưu SHA-256; bản rõ trả về để hiển thị đúng một lần."""
+    db = get_db()
+    db.execute("DELETE FROM recovery_codes WHERE user_id=?", (user_id,))
+    codes = [secrets.token_hex(5) for _ in range(8)]
+    db.executemany("INSERT INTO recovery_codes(user_id, code_hash) VALUES (?,?)",
+                   [(user_id, hash_recovery(c)) for c in codes])
+    return codes
 
 
 # ---------------- Bật / đặt lại MFA ----------------
@@ -339,10 +432,7 @@ def mfa_setup():
         "UPDATE users SET totp_secret_enc=?, mfa_enabled=1, last_totp_step=? WHERE id=?",
         (encrypt_secret(enc_key(), secret), step, user["id"]),
     )
-    db.execute("DELETE FROM recovery_codes WHERE user_id=?", (user["id"],))
-    codes = [secrets.token_hex(5) for _ in range(8)]
-    db.executemany("INSERT INTO recovery_codes(user_id, code_hash) VALUES (?,?)",
-                   [(user["id"], hash_recovery(c)) for c in codes])
+    codes = issue_recovery_codes(user["id"])
     log_event(user["id"], user["email"], "MFA_ENABLED")
     session.pop("temp_secret", None)
     session.pop("must_reset_mfa", None)

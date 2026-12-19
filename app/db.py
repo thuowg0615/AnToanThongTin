@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS users (
   mfa_enabled INTEGER NOT NULL DEFAULT 0,
   last_totp_step INTEGER NOT NULL DEFAULT 0,  -- chống dùng lại mã
   failed_attempts INTEGER NOT NULL DEFAULT 0,
-  locked_until INTEGER NOT NULL DEFAULT 0     -- tự khóa tạm khi sai nhiều lần
+  locked_until INTEGER NOT NULL DEFAULT 0,    -- tự khóa tạm khi sai nhiều lần
+  must_change_password INTEGER NOT NULL DEFAULT 0,  -- 1 = đang dùng mật khẩu tạm do admin cấp, phải đổi ngay
+  temp_expires INTEGER NOT NULL DEFAULT 0     -- hạn dùng của mật khẩu tạm
 );
 
 -- Cài đặt toàn hệ thống (admin bật/tắt xác thực 2 lớp cho TẤT CẢ tài khoản)
@@ -90,6 +92,8 @@ MIGRATIONS = [
     ("users", "role", "TEXT NOT NULL DEFAULT 'user'"),
     ("users", "is_active", "INTEGER NOT NULL DEFAULT 1"),
     ("users", "created_at", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "must_change_password", "INTEGER NOT NULL DEFAULT 0"),
+    ("users", "temp_expires", "INTEGER NOT NULL DEFAULT 0"),
     ("login_logs", "user_agent", "TEXT"),
     ("login_logs", "detail", "TEXT"),
 ]
@@ -175,7 +179,24 @@ def update_profile(user_id, display_name):
 
 
 def update_password(user_id, password_hash):
-    get_db().execute("UPDATE users SET password_hash=? WHERE id=?", (password_hash, user_id))
+    """Đặt mật khẩu mới do chính người dùng chọn: đồng thời hết trạng thái 'mật khẩu tạm'."""
+    get_db().execute("UPDATE users SET password_hash=?, must_change_password=0, temp_expires=0 WHERE id=?",
+                     (password_hash, user_id))
+
+
+def set_temp_password(user_id, password_hash, expires):
+    """Admin cấp mật khẩu tạm: người dùng phải đổi ngay khi đăng nhập; đồng thời mở khóa tài khoản."""
+    get_db().execute(
+        "UPDATE users SET password_hash=?, must_change_password=1, temp_expires=?,"
+        " failed_attempts=0, locked_until=0 WHERE id=?", (password_hash, expires, user_id))
+
+
+def reset_mfa(user_id):
+    """Admin đặt lại MFA của một tài khoản (mất cả thiết bị lẫn mã khôi phục): xóa secret và toàn bộ mã khôi phục.
+    Lần đăng nhập kế tiếp tài khoản phải đăng ký MFA lại từ đầu."""
+    db = get_db()
+    db.execute("UPDATE users SET totp_secret_enc=NULL, mfa_enabled=0, last_totp_step=0 WHERE id=?", (user_id,))
+    db.execute("DELETE FROM recovery_codes WHERE user_id=?", (user_id,))
 
 
 def set_active(user_id, active):
